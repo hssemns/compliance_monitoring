@@ -33,9 +33,18 @@
   <iframe id="appFrame" allow="clipboard-write"></iframe>
   <script>
     // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) ANDA
-    const WEB_APP_EXEC_URL = "https://script.google.com/macros/s/AKfycbxDkcfjs54LBl8D5NB92QRJwchIc7jgYqHYdAwF4Uyq9ekOSUDVPlh021LRWgL29Nuf/exec?mode=upload";
+    const WEB_APP_EXEC_URL = "https://script.google.com/macros/s/AKfycbxDkcfjs54LBl8D5NB92QRJwchIc7jgYqHYdAwF4Uyq9ekOSUDVPlh021LRWgL29Nuf/exec";
 
-    document.getElementById("appFrame").src = WEB_APP_EXEC_URL + "?mode=upload";
+    const sep = WEB_APP_EXEC_URL.includes("?") ? "&" : "?";
+    const frame = document.getElementById("appFrame");
+    frame.src = WEB_APP_EXEC_URL + sep + "mode=upload";
+
+    // Kirim sinyal mode=upload langsung ke iframe setelah termuat (anti-strip parameter)
+    frame.addEventListener("load", function() {
+      try {
+        frame.contentWindow.postMessage({ type: "SET_HSSE_MODE", mode: "upload" }, "*");
+      } catch (e) {}
+    });
   </script>
 </body>
 </html>

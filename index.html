@@ -35,9 +35,17 @@
     // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) ANDA
     const WEB_APP_EXEC_URL = "https://script.google.com/macros/s/AKfycbxDkcfjs54LBl8D5NB92QRJwchIc7jgYqHYdAwF4Uyq9ekOSUDVPlh021LRWgL29Nuf/exec";
 
-    // Meneruskan parameter ?mode=upload jika dibuka lewat URL utama
     const params = window.location.search || "";
-    document.getElementById("appFrame").src = WEB_APP_EXEC_URL + params;
+    const frame = document.getElementById("appFrame");
+    frame.src = WEB_APP_EXEC_URL + params;
+
+    if (params.toLowerCase().includes("mode=upload") || params.toLowerCase().includes("mode=pic")) {
+      frame.addEventListener("load", function() {
+        try {
+          frame.contentWindow.postMessage({ type: "SET_HSSE_MODE", mode: "upload" }, "*");
+        } catch (e) {}
+      });
+    }
   </script>
 </body>
 </html>
