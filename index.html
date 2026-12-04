@@ -2,50 +2,2165 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>HSSE Evidence Hub — SPHR00155A</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HSSE Enterprise Hub — SPHR00155A (v4.0)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- v4.0: Tailwind di-pin ke versi tetap (bukan "latest") agar tampilan tidak berubah tanpa seizin tim -->
+  <script src="https://cdn.tailwindcss.com/3.4.16"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #1B365D;
+    :root {
+      --maroon-950: #450a0a;
+      --maroon-900: #7f1d1d;
+      --maroon-800: #991b1b;
+      --maroon-700: #b91c1c;
     }
-    iframe {
-      width: 100%;
-      height: calc(100vh + 42px);
-      margin-top: -42px;
-      border: none;
-      display: block;
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
     }
-    @media (max-width: 640px) {
-      iframe {
-        height: calc(100vh + 58px);
-        margin-top: -58px;
-      }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .maroon-gradient {
+      background: linear-gradient(135deg, #450a0a 0%, #7f1d1d 55%, #881337 100%);
+    }
+    .tab-btn {
+      position: relative;
+      color: #64748b;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { color: #7f1d1d; }
+    .tab-active {
+      color: #7f1d1d !important;
+      font-weight: 700 !important;
+    }
+    .tab-active::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: #7f1d1d;
+      border-radius: 3px 3px 0 0;
+    }
+    .pill-active {
+      background: #7f1d1d;
+      color: #ffffff;
+      border-color: #7f1d1d;
+      box-shadow: 0 2px 6px rgba(127, 29, 29, 0.25);
+    }
+    .pill-inactive {
+      background: #ffffff;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+    .chip-active {
+      background: #fef2f2;
+      color: #7f1d1d;
+      border-color: #fca5a5;
+      font-weight: 700;
+    }
+    .chip-inactive {
+      background: #ffffff;
+      color: #475569;
+      border-color: #e2e8f0;
+    }
+    .enterprise-card {
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 12px rgba(15, 23, 42, 0.02);
+    }
+    .loader {
+      border: 3px solid #fecaca;
+      border-top: 3px solid #7f1d1d;
+      border-radius: 50%;
+      width: 24px;
+      height: 24px;
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    body.presentation-mode #filterControlCard,
+    body.presentation-mode #topActionButtons,
+    body.presentation-mode #desktopTabsBar {
+      display: none !important;
+    }
+    body.presentation-mode #exitPresentBtn {
+      display: inline-flex !important;
+    }
+    /* v4.0: fokus keyboard yang jelas untuk aksesibilitas */
+    .tab-btn:focus-visible,
+    button:focus-visible,
+    a:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 2px solid #7f1d1d;
+      outline-offset: 2px;
     }
   </style>
-</head>
-<body>
-  <iframe id="appFrame" allow="clipboard-write"></iframe>
   <script>
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) ANDA
-    const WEB_APP_EXEC_URL = "https://script.google.com/macros/s/AKfycbxDkcfjs54LBl8D5NB92QRJwchIc7jgYqHYdAwF4Uyq9ekOSUDVPlh021LRWgL29Nuf/exec";
+    const RAW_SERVER_MODE = "<?= initialMode ?>";
+    let APP_MODE = (RAW_SERVER_MODE === 'upload' || RAW_SERVER_MODE === 'pic') ? 'upload' : 'full';
+  </script>
+</head>
+<body class="pb-24 md:pb-10">
 
-    const params = window.location.search || "";
-    const frame = document.getElementById("appFrame");
-    frame.src = WEB_APP_EXEC_URL + params;
+  <!-- TOP EXECUTIVE BAR -->
+  <header id="appHeader" class="maroon-gradient text-white sticky top-0 z-30 shadow-lg border-b border-red-950/50">
+    <div class="max-w-[1400px] mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5">
+        <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center shrink-0 backdrop-blur-sm" aria-hidden="true">
+          <svg class="w-5 h-5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="hdrModeBadge" class="bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-md">
+              HSSE ENTERPRISE v4.0
+            </span>
+            <span id="hdrClientTag" class="hidden sm:inline-block text-[11px] text-rose-200/90 font-medium">
+              PT Pertamina Hulu Rokan • Kontrak SPHR00155A
+            </span>
+          </div>
+          <h1 id="hdrTitle" class="font-extrabold text-sm sm:text-lg tracking-tight text-white mt-0.5">
+            Bridging HSSE Plan — OMSS SLO South (SPHR00155A)
+          </h1>
+          <p id="hdrSub" class="text-[11px] text-rose-200/80">Memuat konfigurasi sistem HSSE…</p>
+        </div>
+      </div>
 
-    if (params.toLowerCase().includes("mode=upload") || params.toLowerCase().includes("mode=pic")) {
-      frame.addEventListener("load", function() {
-        try {
-          frame.contentWindow.postMessage({ type: "SET_HSSE_MODE", mode: "upload" }, "*");
-        } catch (e) {}
+      <div id="topActionButtons" class="flex items-center gap-2">
+        <button id="btnPresentMode" onclick="togglePresentationMode()" class="hidden lg:inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold px-3 py-1.5 rounded-lg transition" title="Tampilan bersih untuk layar rapat / MWT">
+          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3v11.25A2.25 2.25 0 006 16.5h2.25M3.75 3h-1.5m1.5 0h16.5m0 0h1.5m-1.5 0v11.25A2.25 2.25 0 0118 16.5h-2.25m-7.5 0h7.5m-7.5 0l-1 3m8.5-3l1 3m0 0l.5 1.5m-.5-1.5h-9.5m0 0l-.5 1.5" /></svg>
+          Mode Rapat
+        </button>
+        <button id="btnCopyPicLink" onclick="copyPicLink()" style="display:none" class="inline-flex items-center gap-1.5 bg-amber-400 hover:bg-amber-300 text-red-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow-sm transition">
+          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.19 8.688a4.5 4.5 0 011.242 7.244l-4.5 4.5a4.5 4.5 0 01-6.364-6.364l1.757-1.757m13.35-.622l1.757-1.757a4.5 4.5 0 00-6.364-6.364l-4.5 4.5a4.5 4.5 0 001.242 7.244" /></svg>
+          Link PIC
+        </button>
+        <a id="btnDriveLink" href="#" target="_blank" rel="noopener" style="display:none" class="inline-flex items-center gap-1.5 bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+          <svg class="w-3.5 h-3.5 text-amber-300" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12.75V12A2.25 2.25 0 014.5 9.75h15A2.25 2.25 0 0121.75 12v.75m-8.69-6.44l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" /></svg>
+          Drive
+        </a>
+        <button id="btnRefresh" onclick="loadData(true)" class="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-sm transition" title="Muat ulang data terbaru dari Google Sheets">
+          <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" /></svg>
+          Refresh
+        </button>
+      </div>
+
+      <button id="exitPresentBtn" onclick="togglePresentationMode()" class="hidden items-center gap-1.5 bg-amber-400 text-red-950 font-bold text-xs px-3 py-1.5 rounded-lg shadow">
+        Keluar Mode Rapat
+      </button>
+    </div>
+
+    <!-- DESKTOP NAVIGATION TABS -->
+    <div id="desktopTabsBar" class="bg-white/95 backdrop-blur-md text-slate-600 border-b border-slate-200 hidden md:block">
+      <div class="max-w-[1400px] mx-auto px-6 flex items-center justify-between">
+        <div class="flex gap-7 text-xs sm:text-sm" role="tablist" aria-label="Navigasi utama dashboard">
+          <button onclick="switchTab('dashboard')" id="tab-dashboard" role="tab" aria-selected="true" aria-controls="view-dashboard" class="py-3.5 tab-btn tab-active inline-flex items-center gap-2">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
+            Executive Dashboard
+          </button>
+          <button onclick="switchTab('upload')" id="tab-upload" role="tab" aria-selected="false" aria-controls="view-upload" class="py-3.5 tab-btn inline-flex items-center gap-2">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+            Upload Eviden
+            <span id="badgeReviseDesk" class="hidden bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold px-2 py-0.5 rounded-full">0 Revisi</span>
+          </button>
+          <button onclick="switchTab('verify')" id="tab-verify" role="tab" aria-selected="false" aria-controls="view-verify" class="py-3.5 tab-btn inline-flex items-center gap-2">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Verifikasi HES
+            <span id="badgePendingDesk" aria-label="Jumlah dokumen menunggu verifikasi" class="bg-amber-100 text-amber-900 border border-amber-200 text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums">0</span>
+          </button>
+          <button onclick="switchTab('expiring')" id="tab-expiring" role="tab" aria-selected="false" aria-controls="view-expiring" class="py-3.5 tab-btn inline-flex items-center gap-2">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            Expiring Tracker
+            <span id="badgeExpDesk" aria-label="Jumlah item kedaluwarsa dalam 30 hari" class="bg-rose-100 text-rose-800 border border-rose-200 text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums">0</span>
+          </button>
+        </div>
+        <div class="hidden lg:flex items-center gap-2 text-[11px] text-slate-500" id="syncIndicator" aria-live="polite">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" id="syncDot"></span>
+          <span>Live Sync • <span id="lastSyncTime" class="font-semibold tabular-nums">memuat…</span></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- LOADING OVERLAY -->
+  <div id="globalLoading" class="max-w-[1400px] mx-auto px-6 py-16 text-center">
+    <div class="loader mx-auto mb-3" aria-hidden="true"></div>
+    <p class="text-sm font-medium text-slate-600">Memuat Executive HSSE Command Center...</p>
+    <p class="text-xs text-slate-400 mt-1">Menyinkronkan KPI 2026, Bridging Rev. 01, Lagging Indicators, &amp; Log Eviden</p>
+  </div>
+
+  <!-- MAIN CONTAINER -->
+  <main id="appContent" class="max-w-[1400px] mx-auto px-4 sm:px-6 py-6 hidden space-y-6">
+
+    <!-- GLOBAL BANNER PERINGATAN REVISI -->
+    <div id="revisionAlertBanner" class="hidden bg-rose-50 border-l-4 border-l-rose-700 border border-rose-200 rounded-2xl p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="w-6 h-6 rounded-full bg-rose-700 text-white flex items-center justify-center text-xs font-bold" aria-hidden="true">!</span>
+          <h3 class="font-bold text-sm text-rose-950">Tindakan Diperlukan: Dokumen Eviden Memerlukan Revisi</h3>
+        </div>
+        <span id="revBannerCount" class="bg-rose-700 text-white text-xs font-bold px-2.5 py-0.5 rounded-full">0 Dokumen</span>
+      </div>
+      <div id="revisionAlertList" class="space-y-2 mt-2"></div>
+    </div>
+
+    <!-- ==================== TAB 1: EXECUTIVE DASHBOARD ==================== -->
+    <section id="view-dashboard" role="tabpanel" aria-label="Executive Dashboard" class="space-y-6">
+
+      <!-- ZERO-HARM & OPERATIONAL EXPOSURE STRIP -->
+      <div class="bg-slate-900 text-white rounded-2xl p-4 sm:px-6 shadow-sm border border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="flex items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 px-3 py-1.5 rounded-xl">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400" aria-hidden="true"></span>
+            <span class="text-xs font-extrabold tracking-wide uppercase">Zero-Harm Record</span>
+          </div>
+          <div id="laggingSafetyBadges" class="flex flex-wrap items-center gap-2 text-xs tabular-nums"></div>
+        </div>
+        <div id="operationalScaleBadges" class="flex flex-wrap items-center gap-3 text-xs text-slate-300 border-t lg:border-t-0 border-slate-800 pt-2.5 lg:pt-0 tabular-nums"></div>
+      </div>
+
+      <!-- PHASE & FILTER CONTROL BAR -->
+      <div id="filterControlCard" class="enterprise-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block">Struktur &amp; Fase Kontrak</span>
+            <span class="text-xs text-slate-600">Pilih fase acuan untuk evaluasi kepatuhan HSSE</span>
+          </div>
+          <div id="phasePills" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="border-t border-slate-100 pt-3.5 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="text-xs font-bold text-slate-500 uppercase tracking-wide">Filter:</span>
+            <label class="sr-only" for="fltMonth">Filter bulan</label>
+            <select id="fltMonth" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-semibold text-slate-800 focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none"></select>
+            <label class="sr-only" for="fltPic">Filter unit PIC</label>
+            <select id="fltPic" onchange="renderDashboard()" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white font-medium text-slate-700 focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none">
+              <option value="ALL">Semua Unit PIC</option>
+            </select>
+          </div>
+          <div id="activePhaseBadge" class="text-xs font-bold text-red-950 bg-rose-50 border border-rose-200 px-3 py-1.5 rounded-xl" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <!-- 4 EXECUTIVE KPI SCORECARDS -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="enterprise-card p-5 flex items-center justify-between gap-4 relative overflow-hidden">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Pemenuhan Fase Aktif</span>
+            <div id="kpiOverallPct" class="text-3xl font-extrabold text-[#7F1D1D] tabular-nums">0%</div>
+            <div id="kpiOverallSub" class="text-xs text-slate-500 font-medium">0 / 0 program tuntas 100%</div>
+          </div>
+          <div class="relative w-16 h-16 shrink-0" aria-hidden="true">
+            <svg class="w-16 h-16 -rotate-90" viewBox="0 0 36 36">
+              <path class="text-slate-100" stroke-width="3.6" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+              <path id="kpiRingPath" class="text-[#7F1D1D] transition-all duration-700" stroke-dasharray="0, 100" stroke-width="3.6" stroke-linecap="round" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+            </svg>
+            <div class="absolute inset-0 flex items-center justify-center text-[11px] font-extrabold text-slate-700" id="kpiRingLabel">KPI</div>
+          </div>
+        </div>
+
+        <div class="enterprise-card p-5 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Eviden Terverifikasi</span>
+            <div id="kpiVerifiedCount" class="text-3xl font-extrabold text-emerald-700 tabular-nums">0</div>
+            <div id="kpiVerifiedSub" class="text-xs text-slate-500 font-medium">Disetujui oleh HES Manager</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-700 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </div>
+        </div>
+
+        <div class="enterprise-card p-5 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Antrean Verifikasi</span>
+            <div id="kpiPendingCount" class="text-3xl font-extrabold text-amber-600 tabular-nums">0</div>
+            <div id="kpiReviseSub" class="text-xs text-rose-700 font-semibold">0 perlu revisi</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 text-amber-600 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+          </div>
+        </div>
+
+        <div class="enterprise-card p-5 flex items-start justify-between gap-3">
+          <div class="space-y-1">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Alert Expiring (&lt;30 Hr)</span>
+            <div id="kpiExpAlert" class="text-3xl font-extrabold text-rose-700 tabular-nums">0</div>
+            <div class="text-xs text-slate-500 font-medium">Target: 0 sertifikat kedaluwarsa</div>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 text-rose-700 flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126zM12 15.75h.007v.008H12v-.008z" /></svg>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANDATORY CSMS RADAR -->
+      <div class="enterprise-card p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-red-950 text-amber-300 flex items-center justify-center" aria-hidden="true">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 011.04 0l2.125 5.111a.563.563 0 00.475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 00-.182.557l1.285 5.385a.562.562 0 01-.84.61l-4.725-2.885a.563.563 0 00-.586 0L6.982 20.54a.562.562 0 01-.84-.61l1.285-5.386a.562.562 0 00-.182-.557l-4.204-3.602a.563.563 0 01.321-.988l5.518-.442a.563.563 0 00.475-.345L11.48 3.5z" /></svg>
+            </div>
+            <div>
+              <h2 class="font-bold text-sm sm:text-base text-slate-900">Radar Kesiapan 4 Elemen Mandatori CSMS (High Risk)</h2>
+              <p class="text-xs text-slate-500">Klik kartu elemen untuk melihat rincian program &amp; bukti dokumen yang dipersyaratkan PHR</p>
+            </div>
+          </div>
+          <span class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">Syarat Lulus PA: Skor Minimal 6</span>
+        </div>
+        <div id="mandatoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+      </div>
+
+      <!-- ANALYTICS CHARTS -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="enterprise-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">Tren Pemenuhan Bulanan (%)</h3>
+              <p class="text-[11px] text-slate-400">Persentase rata-rata ketercapaian target terverifikasi per bulan</p>
+            </div>
+            <span class="text-[11px] font-bold text-[#7F1D1D] bg-rose-50 px-2 py-0.5 rounded">Target 100%</span>
+          </div>
+          <div class="h-64"><canvas id="chartMonthly" role="img" aria-label="Grafik tren pemenuhan bulanan"></canvas></div>
+        </div>
+        <div class="enterprise-card p-5">
+          <div class="flex items-center justify-between mb-3">
+            <div>
+              <h3 class="font-bold text-sm text-slate-900">Kinerja Kepatuhan per Unit PIC (%)</h3>
+              <p class="text-[11px] text-slate-400">Akuntabilitas pemenuhan eviden berdasarkan penanggung jawab</p>
+            </div>
+            <span class="text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded">By PIC</span>
+          </div>
+          <div class="h-64"><canvas id="chartPic" role="img" aria-label="Grafik kinerja kepatuhan per unit PIC"></canvas></div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE COMPLIANCE MATRIX TABLE -->
+      <div class="enterprise-card p-5 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h3 class="font-bold text-base text-slate-900">Matriks Kepatuhan Program Kerja HSSE</h3>
+            <p class="text-xs text-slate-500">Klik baris program untuk membuka panel rincian bulanan, riwayat file Drive, &amp; unggah cepat</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div class="relative">
+              <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>
+              <label class="sr-only" for="matrixSearch">Cari program kerja</label>
+              <input type="search" id="matrixSearch" oninput="onMatrixSearchInput()" placeholder="Cari program, lampiran, PIC..." aria-label="Cari program, lampiran, atau PIC" class="pl-9 pr-3 py-1.5 text-xs border border-slate-300 rounded-xl bg-white w-56 focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none" />
+            </div>
+            <button onclick="exportMatrixCSV()" class="inline-flex items-center gap-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold px-3 py-1.5 rounded-xl transition">
+              <svg class="w-3.5 h-3.5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="setMatrixChip('ALL')" id="chip-ALL" class="text-xs px-3 py-1 rounded-full border transition chip-active">Semua Item</button>
+          <button onclick="setMatrixChip('MANDATORY')" id="chip-MANDATORY" class="text-xs px-3 py-1 rounded-full border transition chip-inactive">Mandatori CSMS</button>
+          <button onclick="setMatrixChip('LOW')" id="chip-LOW" class="text-xs px-3 py-1 rounded-full border transition chip-inactive">Perlu Perhatian (&lt;50%)</button>
+          <button onclick="setMatrixChip('PROGRESS')" id="chip-PROGRESS" class="text-xs px-3 py-1 rounded-full border transition chip-inactive">Dalam Proses (50–99%)</button>
+          <button onclick="setMatrixChip('DONE')" id="chip-DONE" class="text-xs px-3 py-1 rounded-full border transition chip-inactive">Tuntas 100%</button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-200 rounded-xl">
+          <table class="w-full text-xs text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px] tracking-wider">
+                <th scope="col" class="p-3 font-bold">Kode</th>
+                <th scope="col" class="p-3 font-bold">Acuan</th>
+                <th scope="col" class="p-3 font-bold">Program Kerja HSSE</th>
+                <th scope="col" class="p-3 font-bold text-center">Lamp.</th>
+                <th scope="col" class="p-3 font-bold text-center">Mandatori</th>
+                <th scope="col" class="p-3 font-bold">PIC</th>
+                <th scope="col" class="p-3 font-bold text-right">Target</th>
+                <th scope="col" class="p-3 font-bold text-right">Terverifikasi</th>
+                <th scope="col" class="p-3 font-bold text-right">Antrean</th>
+                <th scope="col" class="p-3 font-bold text-center w-36">Ketercapaian</th>
+              </tr>
+            </thead>
+            <tbody id="otpTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: UPLOAD EVIDEN ==================== -->
+    <section id="view-upload" role="tabpanel" aria-label="Portal Unggah Eviden" class="hidden max-w-2xl mx-auto">
+      <div class="enterprise-card p-6 sm:p-7">
+        <div class="flex items-start gap-3 mb-5">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-[#7F1D1D] flex items-center justify-center shrink-0" aria-hidden="true">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+          </div>
+          <div>
+            <h2 class="font-extrabold text-lg text-slate-900">Portal Unggah Eviden HSSE</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Pilihan program kerja otomatis menyesuaikan acuan bulan yang dipilih (<b>KPI 2026</b> atau <b>Bridging Rev. 01</b>).</p>
+          </div>
+        </div>
+
+        <div id="revisingBanner" class="hidden mb-5 p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-950 flex items-center justify-between gap-2">
+          <div>
+            <b>Mode Upload Perbaikan (Revisi):</b> Menggantikan <code id="revisingOldId" class="font-bold"></code>.
+          </div>
+          <button type="button" onclick="cancelRevisionMode()" class="text-rose-800 font-bold underline">Batal</button>
+        </div>
+
+        <form id="uploadForm" onsubmit="handleUpload(event)" class="space-y-4" novalidate>
+          <input type="hidden" id="upReplacesId" value="" />
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="upBulan" class="block text-xs font-bold text-slate-700 mb-1">Bulan Periode Eviden *</label>
+              <select id="upBulan" required onchange="onUploadMonthChange()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white font-bold text-[#7F1D1D] focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none"></select>
+              <div id="upPhaseHint" class="text-[11px] text-rose-800 font-semibold mt-1" aria-live="polite"></div>
+            </div>
+            <div>
+              <label for="upPicFilter" class="block text-xs font-bold text-slate-700 mb-1">Filter Unit PIC (Opsional)</label>
+              <select id="upPicFilter" onchange="populateOtpDropdown()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none">
+                <option value="ALL">-- Semua Unit PIC --</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label for="upOtp" class="block text-xs font-bold text-slate-700">Program Kerja / Item KPI-OTP *</label>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-slate-500 cursor-pointer">
+                <input type="checkbox" id="chkShowZero" onchange="populateOtpDropdown()" class="rounded border-slate-300 text-[#7F1D1D]" />
+                Tampilkan item bertarget 0 bulan ini
+              </label>
+            </div>
+            <select id="upOtp" required onchange="showOtpHint()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none"></select>
+            <div id="otpHintBox" class="hidden mt-2.5 p-3 bg-rose-50/70 border border-rose-200 rounded-xl text-xs text-rose-950" aria-live="polite"></div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="upArea" class="block text-xs font-bold text-slate-700 mb-1">Area Kerja *</label>
+              <select id="upArea" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm bg-white focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none"></select>
+            </div>
+            <div>
+              <label for="upQty" class="block text-xs font-bold text-slate-700 mb-1">Jumlah Realisasi (<span id="lblSatuan">Dokumen</span>) *</label>
+              <input type="number" id="upQty" min="1" step="1" value="1" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm tabular-nums focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="upNama" class="block text-xs font-bold text-slate-700 mb-1">Nama Pengunggah *</label>
+              <input type="text" id="upNama" maxlength="80" required placeholder="Contoh: Budi Santoso (SPV Libo)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none" />
+            </div>
+            <div>
+              <label for="upEmail" class="block text-xs font-bold text-slate-700 mb-1">Email Pengunggah (Notif Revisi)</label>
+              <input type="email" id="upEmail" maxlength="120" placeholder="nama@perusahaan.com (opsional)" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label for="upKet" class="block text-xs font-bold text-slate-700 mb-1">Keterangan Singkat (Opsional, maks. 300 karakter)</label>
+            <input type="text" id="upKet" maxlength="300" placeholder="Contoh: Rekap MWT Mingguan Area GS Libo" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none" />
+          </div>
+
+          <div>
+            <label for="upFile" class="block text-xs font-bold text-slate-700 mb-1">File Eviden (PDF / JPG / PNG / XLSX / DOCX / CSV, maks. <span id="lblMaxMb">10</span> MB) *</label>
+            <input type="file" id="upFile" required accept=".pdf,.jpg,.jpeg,.png,.xlsx,.xls,.docx,.doc,.csv,.pptx,.txt" class="w-full text-sm text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#7F1D1D] file:text-white hover:file:bg-red-950 border border-slate-300 rounded-xl p-1.5 bg-slate-50" />
+            <p class="text-[10px] text-slate-400 mt-1">Jenis file ber kode aktif (HTML/SVG/JS) otomatis ditolak sistem demi keamanan.</p>
+          </div>
+
+          <button type="submit" id="btnSubmitUpload" class="w-full bg-[#7F1D1D] hover:bg-red-950 text-white font-bold py-3 rounded-xl text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" /></svg>
+            Unggah Eviden ke Google Drive
+          </button>
+        </form>
+
+        <div id="uploadResult" class="hidden mt-4 p-3.5 rounded-xl text-xs" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: VERIFIKASI HES ==================== -->
+    <section id="view-verify" role="tabpanel" aria-label="Panel Verifikasi HES" class="hidden space-y-4">
+      <div id="verifyLockBox" class="hidden enterprise-card p-8 max-w-md mx-auto text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-rose-50 border border-rose-200 text-[#7F1D1D] flex items-center justify-center mx-auto" aria-hidden="true">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z" /></svg>
+        </div>
+        <div>
+          <h3 class="font-extrabold text-base text-slate-900">Panel Terkunci — Khusus HES Manager</h3>
+          <p class="text-xs text-slate-500 mt-1">Masukkan PIN Verifikasi untuk menyetujui atau meminta revisi dokumen eviden. Sesi terkunci otomatis setelah 20 menit tidak aktif; setelah 8 percobaan salah, akses ditahan 15 menit.</p>
+        </div>
+        <form onsubmit="unlockVerifyPanel(event)" class="space-y-3">
+          <label for="inputHesPin" class="sr-only">PIN Verifikasi HES</label>
+          <input type="password" id="inputHesPin" required autocomplete="off" placeholder="Masukkan PIN HES..." class="w-full text-center tracking-widest font-bold border border-slate-300 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none" />
+          <button type="submit" id="btnUnlockPin" class="w-full bg-[#7F1D1D] hover:bg-red-950 text-white font-bold py-2.5 rounded-xl text-xs transition">
+            Buka Kunci Panel Verifikasi
+          </button>
+        </form>
+      </div>
+
+      <div id="verifyUnlockedContent" class="space-y-4">
+        <div class="enterprise-card p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="font-extrabold text-base text-slate-900">Panel Verifikasi Eviden (HES Manager)</h2>
+            <p class="text-xs text-slate-500">Periksa file di Google Drive. Jika ditolak (<i>Perlu Revisi</i>), sistem mengirim email otomatis &amp; menyediakan tombol WhatsApp. Seluruh aksi tercatat di <b>Audit_Log</b>.</p>
+            <p id="verifySessionInfo" class="text-[11px] text-emerald-800 font-semibold mt-1">Sesi verifikasi aktif — terkunci otomatis setelah 20 menit tanpa aktivitas.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="verifikatorName" class="sr-only">Nama verifikator</label>
+            <input type="text" id="verifikatorName" maxlength="80" placeholder="HES Manager" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white font-medium" />
+            <label for="fltVerifyPhase" class="sr-only">Filter fase</label>
+            <select id="fltVerifyPhase" onchange="renderVerifyList()" aria-label="Filter fase" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white"></select>
+            <label for="fltVerifyStatus" class="sr-only">Filter status</label>
+            <select id="fltVerifyStatus" onchange="renderVerifyList()" aria-label="Filter status" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs bg-white font-semibold">
+              <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+              <option value="Perlu Revisi">Perlu Revisi</option>
+              <option value="Terverifikasi">Terverifikasi</option>
+              <option value="ALL">Semua Status</option>
+            </select>
+            <button id="btnLockVerify" onclick="lockVerifyPanel()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold px-3 py-1.5 rounded-xl">
+              Kunci Panel
+            </button>
+          </div>
+        </div>
+
+        <div id="verifyList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: EXPIRING TRACKER ==================== -->
+    <section id="view-expiring" role="tabpanel" aria-label="Expiring Tracker" class="hidden space-y-4">
+      <div class="enterprise-card p-5 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="font-extrabold text-base text-slate-900">Expiring Tracker (Sertifikat, MCU, PASS, Kalibrasi)</h2>
+          <p class="text-xs text-slate-500">Menjaga target <b>0 sertifikat/alat kedaluwarsa</b> hingga Penilaian Akhir CSMS.</p>
+        </div>
+        <button onclick="document.getElementById('expFormBox').classList.toggle('hidden')" class="bg-[#7F1D1D] hover:bg-red-950 text-white text-xs font-bold px-3.5 py-2 rounded-xl shadow-sm transition">
+          + Tambah Item Baru
+        </button>
+      </div>
+
+      <div id="expFormBox" class="enterprise-card p-5 hidden">
+        <form onsubmit="handleAddExpiring(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div>
+            <label for="expKat" class="block text-[11px] font-bold text-slate-600 mb-1">Kategori *</label>
+            <input type="text" id="expKat" maxlength="120" required placeholder="SIO / MCU / PASS / Kalibrasi" class="border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label for="expNama" class="block text-[11px] font-bold text-slate-600 mb-1">Nama Personel / Unit / Alat *</label>
+            <input type="text" id="expNama" maxlength="200" required placeholder="Nama item" class="border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label for="expNomor" class="block text-[11px] font-bold text-slate-600 mb-1">No. Sertifikat / Nopol</label>
+            <input type="text" id="expNomor" maxlength="80" placeholder="Opsional" class="border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div>
+            <label for="expArea" class="block text-[11px] font-bold text-slate-600 mb-1">Area</label>
+            <select id="expArea" aria-label="Area" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label for="expPic" class="block text-[11px] font-bold text-slate-600 mb-1">PIC</label>
+            <select id="expPic" aria-label="PIC" class="border border-slate-300 rounded-xl px-3 py-2 text-xs bg-white"></select>
+          </div>
+          <div>
+            <label for="expTgl" class="block text-[11px] font-bold text-slate-600 mb-1">Berlaku Hingga *</label>
+            <input type="date" id="expTgl" required class="border border-slate-300 rounded-xl px-3 py-2 text-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="expStatus" class="block text-[11px] font-bold text-slate-600 mb-1">Status Tindak Lanjut</label>
+            <input type="text" id="expStatus" maxlength="200" placeholder="Contoh: Jadwalkan perpanjangan" class="border border-slate-300 rounded-xl px-3 py-2 text-xs w-full" />
+          </div>
+          <button type="submit" id="btnAddExp" class="bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl py-2 text-xs self-end">Simpan ke Tracker</button>
+        </form>
+      </div>
+
+      <div class="enterprise-card p-5 overflow-x-auto">
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase text-[11px]">
+              <th scope="col" class="p-3 font-bold">Status</th>
+              <th scope="col" class="p-3 font-bold">Kategori</th>
+              <th scope="col" class="p-3 font-bold">Nama Item / Personel</th>
+              <th scope="col" class="p-3 font-bold">No. Sertifikat</th>
+              <th scope="col" class="p-3 font-bold">Area</th>
+              <th scope="col" class="p-3 font-bold">PIC</th>
+              <th scope="col" class="p-3 font-bold">Berlaku Hingga</th>
+              <th scope="col" class="p-3 font-bold">Tindak Lanjut</th>
+            </tr>
+          </thead>
+          <tbody id="expTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SLIDE-OVER DETAIL DRAWER (DRILL-DOWN) -->
+  <div id="drawerBackdrop" onclick="closeDrawer()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="detailDrawer" role="dialog" aria-modal="true" aria-label="Panel rincian program" class="fixed top-0 right-0 h-full w-full max-w-xl bg-white shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-slate-200">
+    <div class="maroon-gradient text-white p-5 flex items-start justify-between gap-3">
+      <div>
+        <span id="drawerTag" class="text-[10px] font-extrabold uppercase tracking-wider bg-white/15 px-2 py-0.5 rounded">DETAIL PROGRAM</span>
+        <h3 id="drawerTitle" class="font-extrabold text-base sm:text-lg mt-1 leading-snug">Judul Program Kerja</h3>
+        <p id="drawerSub" class="text-xs text-rose-200 mt-0.5">PIC • Folder Lampiran</p>
+      </div>
+      <button onclick="closeDrawer()" aria-label="Tutup panel rincian" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white shrink-0">
+        <svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+      </button>
+    </div>
+    <div id="drawerBody" class="p-5 overflow-y-auto flex-1 space-y-5 text-xs"></div>
+    <div id="drawerFooter" class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2"></div>
+  </aside>
+
+  <!-- MODAL MINTA REVISI (v4.0) -->
+  <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-[60] hidden items-center justify-center p-4">
+    <div role="dialog" aria-modal="true" aria-labelledby="reviseModalTitle" class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 space-y-4">
+      <div>
+        <h3 id="reviseModalTitle" class="font-extrabold text-base text-slate-900">Minta Revisi Eviden</h3>
+        <p id="reviseModalSub" class="text-xs text-slate-500 mt-1"></p>
+      </div>
+      <div>
+        <label for="reviseNote" class="block text-xs font-bold text-slate-700 mb-1">Catatan Revisi untuk Pengunggah *</label>
+        <textarea id="reviseNote" rows="4" maxlength="300" placeholder="Contoh: Tanda tangan pengesahan belum lengkap — mohon unggah ulang dokumen final." class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-red-900/20 focus:border-red-900 outline-none"></textarea>
+        <div class="text-right text-[10px] text-slate-400 mt-1"><span id="reviseNoteCount">0</span>/300</div>
+      </div>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button type="button" id="btnReviseCancel" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">Batal</button>
+        <button type="button" id="btnReviseSubmit" class="px-4 py-2 rounded-xl bg-[#7F1D1D] hover:bg-red-950 text-white font-bold text-xs">Kirim Minta Revisi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATIONS (v4.0) -->
+  <div id="toastContainer" aria-live="polite" aria-atomic="false" class="fixed bottom-16 md:bottom-6 right-4 z-[70] space-y-2 max-w-xs w-[calc(100%-2rem)]"></div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav id="mobileBottomNav" aria-label="Navigasi bawah" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200 flex justify-around text-[11px] font-semibold z-30 shadow-lg">
+    <button onclick="switchTab('dashboard')" id="mtab-dashboard" class="py-2.5 flex-1 text-center text-[#7F1D1D] font-bold">Dashboard</button>
+    <button onclick="switchTab('upload')" id="mtab-upload" class="py-2.5 flex-1 text-center text-slate-500">Upload</button>
+    <button onclick="switchTab('verify')" id="mtab-verify" class="py-2.5 flex-1 text-center text-slate-500">Verifikasi</button>
+    <button onclick="switchTab('expiring')" id="mtab-expiring" class="py-2.5 flex-1 text-center text-slate-500">Expiring</button>
+  </nav>
+
+  <script>
+    'use strict';
+
+    /* ======================================================================
+     * HSSE COMPLIANCE HUB v4.0 — HARDENED CLIENT
+     * Perubahan utama vs v3.0:
+     *  - esc(): seluruh data user/sheet di-escape sebelum masuk innerHTML
+     *    (menutup celah Stored-XSS). Handler klik dinamis diganti event
+     *    delegation dengan data-* attribute (tanpa injeksi string JS).
+     *  - Sesi verifikasi memakai TOKEN harian (bukan menyimpan PIN di browser),
+     *    auto-lock 20 menit idle, mendukung server legacy (PIN) bila belum di-upgrade.
+     *  - logsIndex: agregasi log O(1) untuk chart & drawer (v3: O(n) filter
+     *    di dalam loop = O(n×m)). Render tabel pakai string join sekali assign.
+     *  - Pencarian matriks di-debounce; refresh senyap tanpa kedip halaman;
+     *    auto-refresh 5 menit; indikator "tersinkron HH:MM:SS".
+     *  - CSV: BOM UTF-8 + guard formula injection (= + - @).
+     *  - postMessage divalidasi origin-nya (whitelist portal PIC & web app).
+     *  - Mode upload (portal PIC): header aplikasi disembunyikan otomatis,
+     *    sehingga portal GitHub Pages tidak lagi memakai trik crop margin
+     *    negatif yang salah ukur (bug sliver header 53px pada portal v3).
+     *  - Aksesibilitas: role tablist/tab, aria-selected, label[for], dialog
+     *    aria-modal, ESC menutup drawer/modal, fokus dikelola, focus-visible.
+     * ====================================================================== */
+
+    let APP = null;
+    let selectedPhase = null;
+    let matrixChipFilter = 'ALL';
+    let currentMatrixRows = [];
+    let chartMonthlyObj = null;
+    let chartPicObj = null;
+    let isLoading = false;
+    let searchTimer = null;
+
+    // Sesi verifikasi: token v4 (disimpan), atau PIN legacy (hanya di memori,
+    // untuk server yang belum di-upgrade — tidak pernah ditulis ke storage).
+    let verifiedToken = '';
+    let legacyPin = '';
+    try { verifiedToken = sessionStorage.getItem('hsse_verify_token') || ''; } catch (e) {}
+
+    let allowedMsgOrigins = [];
+    let drawerLastFocus = null;
+    let reviseModalCtx = null;
+    let modalLastFocus = null;
+    let lastVerifyActivity = Date.now();
+    const VERIFY_IDLE_MS = 20 * 60 * 1000;
+
+    const CLIENT_ALLOWED_EXT = ['pdf', 'jpg', 'jpeg', 'png', 'xlsx', 'xls', 'docx', 'doc', 'csv', 'pptx', 'txt'];
+
+    const BULAN_INDO = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+    const BULAN_SHORT = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+
+    const MANDATORY_DEFS = [
+      { key: '1.1', title: 'Elemen 1.1', desc: 'Komitmen Manajemen & Kepemimpinan' },
+      { key: '2.1/2.2', title: 'Elemen 2.1 & 2.2', desc: 'Kebijakan & Sasaran Strategis HSSE' },
+      { key: '4.1', title: 'Elemen 4.1', desc: 'Penilaian & Pengendalian Risiko' },
+      { key: '5.1', title: 'Elemen 5.1', desc: 'Manual Operasi, V&V, Audit & PA' }
+    ];
+
+    /* ================= UTILITAS ================= */
+
+    /** Escape HTML untuk semua interpolasi innerHTML (pertahanan utama anti-XSS). */
+    function esc(v) {
+      return String(v === null || v === undefined ? '' : v)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    /** Tampilkan angka dengan pemisah ribuan id-ID; bukan angka → teks apa adanya. */
+    function numDisplay(v) {
+      const n = Number(v);
+      return isNaN(n) ? String(v) : n.toLocaleString('id-ID');
+    }
+
+    function showToast(msg, type) {
+      const c = document.getElementById('toastContainer');
+      if (!c) return;
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-950' : (type === 'warn' ? 'bg-amber-600' : 'bg-slate-900');
+      el.className = cls + ' text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg opacity-0 transition-opacity duration-200';
+      el.textContent = msg;
+      c.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0'));
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 250);
+      }, 4500);
+    }
+
+    function formatMonthLabel(raw, shortMode) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      const match = str.match(/^(\d{4})-(\d{2})$/);
+      if (match) {
+        const idx = parseInt(match[2], 10) - 1;
+        const arr = shortMode ? BULAN_SHORT : BULAN_INDO;
+        return (arr[idx] || match[2]) + ' ' + match[1];
+      }
+      const d = new Date(str);
+      if (!isNaN(d.getTime())) {
+        const arr = shortMode ? BULAN_SHORT : BULAN_INDO;
+        return arr[d.getMonth()] + ' ' + d.getFullYear();
+      }
+      return str;
+    }
+
+    function togglePresentationMode() {
+      document.body.classList.toggle('presentation-mode');
+    }
+
+    /* ================= MODE & ORIGIN ================= */
+
+    function forceUploadMode() {
+      APP_MODE = 'upload';
+      // v4.0: sembunyikan header aplikasi — portal PIC (iframe GitHub Pages)
+      // tidak lagi memakai crop margin negatif (konstanta 42/58px di portal
+      // v3 tidak pernah cocok dengan tinggi header asli 93-148px, sehingga
+      // produksi lama menampilkan sisa header terpotong 53px).
+      var appHeader = document.getElementById('appHeader');
+      if (appHeader) appHeader.style.display = 'none';
+      document.getElementById('hdrModeBadge').textContent = 'PORTAL UPLOAD PIC v4.0';
+      document.getElementById('hdrModeBadge').className = 'bg-amber-400 text-red-950 text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-md';
+      // v4.0: pakai style.display agar tidak dikalahkan class responsif (lg:inline-flex)
+      const deskTabs = document.getElementById('desktopTabsBar');
+      deskTabs.style.display = 'none';
+      deskTabs.classList.add('hidden');
+      document.getElementById('mobileBottomNav').style.display = 'none';
+      document.getElementById('btnDriveLink').style.display = 'none';
+      document.getElementById('btnCopyPicLink').style.display = 'none';
+      document.getElementById('btnPresentMode').style.display = 'none';
+      switchTab('upload');
+    }
+
+    function applyModeLayout() {
+      if (APP_MODE === 'upload') {
+        forceUploadMode();
+      } else {
+        document.getElementById('btnCopyPicLink').style.display = '';
+        var hdrFull = document.getElementById('appHeader');
+        if (hdrFull) hdrFull.style.display = '';
+      }
+
+      if (typeof google !== 'undefined' && google.script && google.script.url) {
+        google.script.url.getLocation(function (loc) {
+          const m = loc && loc.parameter && loc.parameter.mode ? String(loc.parameter.mode).toLowerCase() : '';
+          if (m === 'upload' || m === 'pic') {
+            forceUploadMode();
+          }
+        });
+      }
+    }
+
+    /** v4.0: pesan lintas-iframe hanya diterima dari origin terpercaya. */
+    window.addEventListener('message', function (event) {
+      if (allowedMsgOrigins.indexOf(event.origin) === -1) return;
+      if (event && event.data && event.data.type === 'SET_HSSE_MODE' && event.data.mode === 'upload') {
+        forceUploadMode();
+      }
+    });
+
+    function recomputeMsgOrigins() {
+      allowedMsgOrigins = [];
+      try {
+        [APP.config.picPortalUrl, APP.config.webAppUrl].forEach(u => {
+          if (u) {
+            const o = new URL(u).origin;
+            if (allowedMsgOrigins.indexOf(o) === -1) allowedMsgOrigins.push(o);
+          }
+        });
+      } catch (e) {}
+    }
+
+    function getPicPortalUrl() {
+      if (APP && APP.config && APP.config.picPortalUrl) {
+        return APP.config.picPortalUrl;
+      }
+      const baseUrl = (APP && APP.config && APP.config.webAppUrl) ? APP.config.webAppUrl : window.location.href.split('?')[0];
+      return baseUrl + '?mode=upload';
+    }
+
+    function copyPicLink() {
+      const picUrl = getPicPortalUrl();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(picUrl)
+          .then(() => showToast('Link Portal Upload PIC disalin: ' + picUrl, 'success'))
+          .catch(() => window.prompt('Salin tautan Portal Upload khusus PIC berikut (Ctrl+C):', picUrl));
+      } else {
+        window.prompt('Salin tautan Portal Upload khusus PIC berikut (Ctrl+C):', picUrl);
+      }
+    }
+
+    /* ================= PEMUATAN DATA ================= */
+
+    window.onload = () => {
+      applyModeLayout();
+      loadData(false);
+    };
+
+    function setSyncState(loading) {
+      const dot = document.getElementById('syncDot');
+      const t = document.getElementById('lastSyncTime');
+      if (!dot || !t) return;
+      if (loading) {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+        t.textContent = 'menyinkronkan…';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        t.textContent = 'tersinkron ' + new Date().toLocaleTimeString('id-ID');
+      }
+    }
+
+    /**
+     * v4.0: loadData(silent) — refresh senyap tanpa menyembunyikan seluruh
+     * halaman (v3 selalu memicu kedip overlay penuh).
+     */
+    function loadData(silent) {
+      if (isLoading) return;
+      isLoading = true;
+      const firstLoad = !APP;
+      if (!silent || firstLoad) {
+        document.getElementById('globalLoading').classList.remove('hidden');
+        document.getElementById('appContent').classList.add('hidden');
+      } else {
+        setSyncState(true);
+      }
+      google.script.run
+        .withSuccessHandler(data => {
+          isLoading = false;
+          setSyncState(false);
+          onDataLoaded(data);
+        })
+        .withFailureHandler(err => {
+          isLoading = false;
+          setSyncState(false);
+          if (silent && APP) {
+            showToast('Gagal menyegarkan data: ' + err.message, 'error');
+          } else {
+            alert('Gagal memuat data: ' + err.message + '\nPastikan fungsi setupProject() sudah dijalankan di Apps Script.');
+          }
+        })
+        .getAppData(verifiedToken || '');
+    }
+
+    /* Indeks agregasi log — kunci performa render v4 (lookup O(1)). */
+    let logsIndex = { byOtpMonthStatus: {}, byOtp: {} };
+
+    function buildLogsIndex() {
+      logsIndex = { byOtpMonthStatus: {}, byOtp: {} };
+      if (!APP || !APP.logs) return;
+      APP.logs.forEach(l => {
+        const k1 = l.kodeOtp + '|' + l.bulan + '|' + l.status;
+        logsIndex.byOtpMonthStatus[k1] = (logsIndex.byOtpMonthStatus[k1] || 0) + l.qty;
+        const k2 = l.kodeOtp + '|' + l.bulan;
+        (logsIndex.byOtp[k2] = logsIndex.byOtp[k2] || []).push(l);
       });
     }
+
+    function sumByStatus(kode, months, status) {
+      let total = 0;
+      (months || []).forEach(m => {
+        total += (logsIndex.byOtpMonthStatus[kode + '|' + m + '|' + status] || 0);
+      });
+      return total;
+    }
+
+    function onDataLoaded(data) {
+      APP = data;
+      buildLogsIndex();
+      recomputeMsgOrigins();
+
+      document.getElementById('hdrTitle').textContent = data.config.judulProyek;
+      document.getElementById('hdrSub').textContent = data.config.kontraktor + ' • ' + data.config.versiAktif;
+      document.getElementById('hdrClientTag').textContent = data.config.klien + ' • Kontrak ' + data.config.noKontrak;
+
+      // Tombol Drive hanya tampil bila URL tersedia (sesi verifikasi aktif / tanpa PIN)
+      const driveBtn = document.getElementById('btnDriveLink');
+      if (data.config.rootFolderUrl && APP_MODE !== 'upload') {
+        driveBtn.href = data.config.rootFolderUrl;
+        driveBtn.style.display = '';
+      } else {
+        driveBtn.style.display = 'none';
+      }
+
+      if (data.config.maxUploadMb) {
+        const lbl = document.getElementById('lblMaxMb');
+        if (lbl) lbl.textContent = String(data.config.maxUploadMb);
+      }
+
+      if (!selectedPhase) {
+        const def = data.config.faseDefault;
+        const found = data.config.phases.some(p => p.name === def);
+        selectedPhase = found ? def : 'ALL';
+      }
+
+      renderRevisionBanner();
+      renderZeroHarmStrip();
+      populateSelect('upPicFilter', data.config.pics, true, '-- Semua Unit PIC --');
+      populateMonthSelect('upBulan', data.config.months, false);
+      populateSelect('upArea', data.config.areas, false);
+
+      const upBulanEl = document.getElementById('upBulan');
+      if (!document.getElementById('upReplacesId').value) {
+        const defMonths = getPhaseMonths(selectedPhase);
+        if (defMonths.length > 0 && data.config.months.includes(defMonths[0])) {
+          upBulanEl.value = defMonths[0];
+        }
+      }
+      onUploadMonthChange();
+
+      if (APP_MODE === 'full') {
+        renderPhasePills();
+        populateSelect('fltPic', data.config.pics, true, 'Semua Unit PIC');
+        populateSelect('expArea', data.config.areas, false);
+        populateSelect('expPic', data.config.pics, false);
+
+        const vpSel = document.getElementById('fltVerifyPhase');
+        const prevVp = vpSel.value;
+        vpSel.innerHTML = '<option value="ALL">Semua Fase</option>';
+        data.config.phases.forEach(p => {
+          const opt = document.createElement('option');
+          opt.value = p.name;
+          opt.textContent = p.name;
+          vpSel.appendChild(opt);
+        });
+        if (prevVp && [...vpSel.options].some(o => o.value === prevVp)) vpSel.value = prevVp;
+
+        syncMonthFilterForPhase();
+        renderDashboard();
+        updateVerifyLockUI();
+        renderVerifyList();
+        renderExpiring();
+      } else {
+        forceUploadMode();
+      }
+
+      document.getElementById('globalLoading').classList.add('hidden');
+      document.getElementById('appContent').classList.remove('hidden');
+    }
+
+    /* ================= ZERO-HARM STRIP (data-driven + guard NaN) ================= */
+
+    function fleetCount(code) {
+      if (!APP || !APP.laggingList) return null;
+      const item = APP.laggingList.find(x => x.kode === code);
+      if (!item) return null;
+      const m = String(item.aktual || '').match(/(\d+)\s*\//);
+      const n = m ? parseInt(m[1], 10) : parseInt(item.aktual, 10);
+      return isNaN(n) ? null : n;
+    }
+
+    function renderZeroHarmStrip() {
+      if (!APP || !APP.laggingList || APP.laggingList.length === 0) return;
+      const findLag = (code) => APP.laggingList.find(x => x.kode === code);
+      const fat = findLag('LAG-1.1');
+      const lti = findLag('LAG-1.2');
+      const tri = findLag('LAG-1.5');
+      const spill = findLag('LAG-1.11');
+      const mp = findLag('STAT-2.1');
+      const mh = findLag('STAT-2.2');
+
+      if (fat && lti && tri && spill) {
+        document.getElementById('laggingSafetyBadges').innerHTML = `
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-200"><b class="text-emerald-400">${esc(fat.aktual)}</b> Fatality</span>
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-200"><b class="text-emerald-400">${esc(lti.aktual)}</b> LTI / DAFWC</span>
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-200"><b class="text-emerald-400">${esc(tri.aktual)}</b> TRI</span>
+          <span class="bg-slate-800 border border-slate-700 px-2.5 py-1 rounded-lg text-slate-200"><b class="text-emerald-400">${esc(spill.aktual)}</b> Oil/B3 Spill</span>`;
+      }
+
+      if (mp && mh) {
+        // v4.0: armada dihitung dari Lagging_KPI (STAT-3.1/4.1/5.1/6.1), bukan hardcode
+        const lv = fleetCount('STAT-3.1');
+        const bus = fleetCount('STAT-4.1');
+        const hv = fleetCount('STAT-5.1');
+        const he = fleetCount('STAT-6.1');
+        const fleetHtml = (lv !== null && bus !== null && hv !== null && he !== null)
+          ? `Armada: <b class="text-white">${(lv + bus + hv + he).toLocaleString('id-ID')}</b> unit (${lv} LV, ${bus} Bus, ${hv} HV, ${he} HE)`
+          : 'Armada: <b class="text-white">—</b> (lengkapi STAT-3/4/5/6)';
+        document.getElementById('operationalScaleBadges').innerHTML = `
+          <span>Manpower: <b class="text-white">${esc(numDisplay(mp.aktual))}</b> org</span>
+          <span class="text-slate-600" aria-hidden="true">•</span>
+          <span>Manhours: <b class="text-white">${esc(numDisplay(mh.aktual))}</b> jam/bln</span>
+          <span class="text-slate-600" aria-hidden="true">•</span>
+          <span>${fleetHtml}</span>`;
+      }
+    }
+
+    /* ================= BANNER REVISI ================= */
+
+    function renderRevisionBanner() {
+      const reviseItems = APP.logs.filter(l => l.status === 'Perlu Revisi');
+      const banner = document.getElementById('revisionAlertBanner');
+      const badgeDesk = document.getElementById('badgeReviseDesk');
+
+      if (reviseItems.length === 0) {
+        banner.classList.add('hidden');
+        if (badgeDesk) badgeDesk.classList.add('hidden');
+        return;
+      }
+
+      banner.classList.remove('hidden');
+      if (badgeDesk) {
+        badgeDesk.classList.remove('hidden');
+        badgeDesk.textContent = reviseItems.length + ' Revisi';
+      }
+      document.getElementById('revBannerCount').textContent = reviseItems.length + ' Dokumen';
+
+      document.getElementById('revisionAlertList').innerHTML = reviseItems.map(r => `
+        <div class="bg-white border border-rose-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-bold text-rose-950">${esc(r.program)} • <span class="text-[#7F1D1D]">${esc(formatMonthLabel(r.bulan))}</span> (${esc(r.area)})</div>
+            <div class="text-slate-600 mt-0.5">Pengunggah: <b>${esc(r.pengunggah)}</b> (${esc(r.pic)}) • Catatan HES Manager: <span class="text-rose-800 font-semibold">"${esc(r.catatanHes || 'Perbaiki dokumen')}"</span></div>
+          </div>
+          <button data-revise-id="${esc(r.id)}" class="shrink-0 bg-[#7F1D1D] hover:bg-red-950 text-white font-bold px-3.5 py-1.5 rounded-lg transition">
+            Upload Revisi
+          </button>
+        </div>`).join('');
+    }
+
+    function startRevisionUpload(logId) {
+      const item = APP.logs.find(l => l.id === logId);
+      if (!item) return;
+
+      switchTab('upload');
+      document.getElementById('upReplacesId').value = item.id;
+      document.getElementById('revisingOldId').textContent = item.id + ' (' + item.program + ' - ' + formatMonthLabel(item.bulan) + ')';
+      document.getElementById('revisingBanner').classList.remove('hidden');
+
+      document.getElementById('upBulan').value = item.bulan;
+      document.getElementById('upPicFilter').value = 'ALL';
+      document.getElementById('chkShowZero').checked = true;
+      onUploadMonthChange();
+
+      document.getElementById('upOtp').value = item.kodeOtp;
+      showOtpHint();
+      if ([...document.getElementById('upArea').options].some(o => o.value === item.area)) {
+        document.getElementById('upArea').value = item.area;
+      }
+      document.getElementById('upQty').value = item.qty || 1;
+      document.getElementById('upNama').value = item.pengunggah || '';
+      document.getElementById('upEmail').value = item.emailPengunggah || '';
+      document.getElementById('upKet').value = 'Revisi ' + item.id + ': ';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function quickUploadForProgram(kodeOtp, preferredMonth) {
+      closeDrawer();
+      switchTab('upload');
+      if (preferredMonth && [...document.getElementById('upBulan').options].some(o => o.value === preferredMonth)) {
+        document.getElementById('upBulan').value = preferredMonth;
+      }
+      document.getElementById('upPicFilter').value = 'ALL';
+      document.getElementById('chkShowZero').checked = true;
+      onUploadMonthChange();
+      document.getElementById('upOtp').value = kodeOtp;
+      showOtpHint();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function cancelRevisionMode() {
+      document.getElementById('upReplacesId').value = '';
+      document.getElementById('revisingBanner').classList.add('hidden');
+      document.getElementById('chkShowZero').checked = false;
+      populateOtpDropdown();
+    }
+
+    function buildWhatsAppUrl(logId) {
+      const l = APP.logs.find(x => x.id === logId);
+      if (!l) return '#';
+      const picPortalUrl = getPicPortalUrl();
+      const text = [
+        '*NOTIFIKASI REVISI EVIDEN HSSE (SPHR00155A)*',
+        'Halo *' + l.pengunggah + '* (' + l.pic + '), mohon perbaikan dokumen berikut:',
+        '• *Program:* ' + l.program,
+        '• *Periode:* ' + formatMonthLabel(l.bulan) + ' (' + l.area + ')',
+        '• *Catatan HES Manager:* "' + (l.catatanHes || 'Mohon lengkapi/perbaiki dokumen') + '"',
+        '• *Portal Upload PIC:* ' + picPortalUrl
+      ].join('\n');
+      return 'https://wa.me/?text=' + encodeURIComponent(text);
+    }
+
+    /* ================= FASE & FILTER ================= */
+
+    function getPhaseMonths(phaseName) {
+      if (phaseName === 'ALL') return APP.config.months;
+      const ph = APP.config.phases.find(p => p.name === phaseName);
+      return ph ? ph.months : APP.config.months;
+    }
+
+    function getPhaseNameByMonth(monthKey) {
+      const ph = APP.config.phases.find(p => p.months.includes(monthKey));
+      return ph ? ph.name : 'Periode Umum';
+    }
+
+    function getSourceBadge(kode) {
+      if (String(kode).indexOf('KPI-') === 0) {
+        return '<span class="bg-slate-100 text-slate-700 border border-slate-200 text-[10px] font-bold px-2 py-0.5 rounded-md">KPI 2026</span>';
+      }
+      return '<span class="bg-rose-50 text-[#7F1D1D] border border-rose-200 text-[10px] font-bold px-2 py-0.5 rounded-md">Bridging Rev.01</span>';
+    }
+
+    function renderPhasePills() {
+      const container = document.getElementById('phasePills');
+      const html = [];
+      APP.config.phases.forEach(p => {
+        const active = selectedPhase === p.name;
+        html.push(`<button data-phase="${esc(p.name)}" class="text-xs font-bold px-3.5 py-2 rounded-xl border transition ${active ? 'pill-active' : 'pill-inactive hover:bg-slate-50'}">${esc(p.name)}</button>`);
+      });
+      html.push(`<button data-phase="ALL" class="text-xs font-bold px-3.5 py-2 rounded-xl border transition ${selectedPhase === 'ALL' ? 'pill-active' : 'pill-inactive hover:bg-slate-50'}">Gabungan (${APP.config.months.length} Bln — Siap PA)</button>`);
+      container.innerHTML = html.join('');
+    }
+
+    function selectPhase(phaseName) {
+      selectedPhase = phaseName;
+      renderPhasePills();
+      syncMonthFilterForPhase();
+      renderDashboard();
+    }
+
+    function syncMonthFilterForPhase() {
+      const months = getPhaseMonths(selectedPhase);
+      populateMonthSelect('fltMonth', months, true, 'Semua Bulan di Fase Ini (' + months.length + ' bln)');
+      document.getElementById('fltMonth').value = 'ALL';
+    }
+
+    function populateMonthSelect(elId, monthKeys, includeAll, allLabel) {
+      const sel = document.getElementById(elId);
+      const prev = sel.value;
+      sel.innerHTML = '';
+      if (includeAll) {
+        const opt = document.createElement('option');
+        opt.value = 'ALL';
+        opt.textContent = allLabel;
+        sel.appendChild(opt);
+      }
+      monthKeys.forEach(mk => {
+        const opt = document.createElement('option');
+        opt.value = mk;
+        opt.textContent = formatMonthLabel(mk, false);
+        sel.appendChild(opt);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function populateSelect(elId, items, includeAll, allLabel) {
+      const sel = document.getElementById(elId);
+      const prev = sel.value;
+      sel.innerHTML = '';
+      if (includeAll) {
+        const opt = document.createElement('option');
+        opt.value = 'ALL';
+        opt.textContent = allLabel;
+        sel.appendChild(opt);
+      }
+      items.forEach(item => {
+        const opt = document.createElement('option');
+        opt.value = item;
+        opt.textContent = item;
+        sel.appendChild(opt);
+      });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+    }
+
+    function switchTab(tabName) {
+      if (APP_MODE === 'upload' && tabName !== 'upload') {
+        tabName = 'upload';
+      }
+      ['dashboard', 'upload', 'verify', 'expiring'].forEach(t => {
+        document.getElementById('view-' + t).classList.toggle('hidden', t !== tabName);
+        const dt = document.getElementById('tab-' + t);
+        if (dt) {
+          dt.classList.toggle('tab-active', t === tabName);
+          dt.setAttribute('aria-selected', t === tabName ? 'true' : 'false');
+        }
+        const mt = document.getElementById('mtab-' + t);
+        if (mt) {
+          mt.classList.toggle('text-[#7F1D1D]', t === tabName);
+          mt.classList.toggle('font-bold', t === tabName);
+          mt.classList.toggle('text-slate-500', t !== tabName);
+          mt.setAttribute('aria-current', t === tabName ? 'page' : 'false');
+        }
+      });
+    }
+
+    /* ================= DASHBOARD ================= */
+
+    function setMatrixChip(chipKey) {
+      matrixChipFilter = chipKey;
+      ['ALL', 'MANDATORY', 'LOW', 'PROGRESS', 'DONE'].forEach(k => {
+        const el = document.getElementById('chip-' + k);
+        if (el) {
+          el.className = `text-xs px-3 py-1 rounded-full border transition ${k === chipKey ? 'chip-active' : 'chip-inactive hover:bg-slate-50'}`;
+        }
+      });
+      renderMatrixOnly();
+    }
+
+    /** v4.0: pencarian di-debounce 250 ms (v3 re-render tiap ketikan). */
+    function onMatrixSearchInput() {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(renderMatrixOnly, 250);
+    }
+
+    function renderDashboard() {
+      const fltMonth = document.getElementById('fltMonth').value;
+      const fltPic = document.getElementById('fltPic').value;
+      const phaseMonths = getPhaseMonths(selectedPhase);
+      const targetMonths = fltMonth === 'ALL' ? phaseMonths : [fltMonth];
+
+      const rangeText = targetMonths.length === 1
+        ? formatMonthLabel(targetMonths[0])
+        : formatMonthLabel(targetMonths[0]) + ' – ' + formatMonthLabel(targetMonths[targetMonths.length - 1]);
+      document.getElementById('activePhaseBadge').textContent = 'Periode Aktif: ' + rangeText;
+
+      const activeOtps = APP.otpList.filter(o => o.status === 'AKTIF' && (fltPic === 'ALL' || o.pic === fltPic));
+
+      const allPendingCount = APP.logs.filter(l => l.status === 'Menunggu Verifikasi').length;
+      document.getElementById('badgePendingDesk').textContent = allPendingCount;
+
+      const verifiedMap = {};
+      const pendingMap = {};
+      let phaseVerifiedUploads = 0;
+      let phasePendingUploads = 0;
+      let phaseReviseUploads = 0;
+
+      APP.logs.forEach(l => {
+        if (!targetMonths.includes(l.bulan)) return;
+        if (l.status === 'Menunggu Verifikasi') {
+          phasePendingUploads++;
+          pendingMap[l.kodeOtp] = (pendingMap[l.kodeOtp] || 0) + l.qty;
+        } else if (l.status === 'Perlu Revisi') {
+          phaseReviseUploads++;
+        } else if (l.status === 'Terverifikasi') {
+          phaseVerifiedUploads++;
+          verifiedMap[l.kodeOtp] = (verifiedMap[l.kodeOtp] || 0) + l.qty;
+        }
+      });
+
+      document.getElementById('kpiVerifiedCount').textContent = phaseVerifiedUploads;
+      document.getElementById('kpiPendingCount').textContent = phasePendingUploads;
+      document.getElementById('kpiReviseSub').textContent = phaseReviseUploads + ' perlu revisi';
+
+      const expAlerts = APP.expiring.filter(e => e.sisaHari !== null && e.sisaHari <= 30).length;
+      document.getElementById('kpiExpAlert').textContent = expAlerts;
+      document.getElementById('badgeExpDesk').textContent = expAlerts;
+
+      let pctSum = 0;
+      let activeItemCount = 0;
+      let completedItemCount = 0;
+      currentMatrixRows = [];
+
+      activeOtps.forEach(o => {
+        const target = targetMonths.reduce((acc, m) => acc + (o.monthlyTargets[m] || 0), 0);
+        if (target <= 0) return;
+        const ver = verifiedMap[o.kode] || 0;
+        const pend = pendingMap[o.kode] || 0;
+        const pct = Math.min(100, Math.round((ver / target) * 100));
+        pctSum += pct;
+        activeItemCount++;
+        if (pct >= 100) completedItemCount++;
+
+        currentMatrixRows.push(Object.assign({}, o, { target: target, ver: ver, pend: pend, pct: pct }));
+      });
+
+      const overallPct = activeItemCount > 0 ? Math.round(pctSum / activeItemCount) : 0;
+      document.getElementById('kpiOverallPct').textContent = overallPct + '%';
+      document.getElementById('kpiOverallSub').textContent = completedItemCount + ' / ' + activeItemCount + ' program tuntas 100%';
+      const ringEl = document.getElementById('kpiRingPath');
+      if (ringEl) ringEl.setAttribute('stroke-dasharray', overallPct + ', 100');
+
+      renderMatrixOnly();
+
+      const mandGrid = document.getElementById('mandatoryGrid');
+      const mandHtml = [];
+      MANDATORY_DEFS.forEach(m => {
+        const items = APP.otpList.filter(o => o.status === 'AKTIF' && o.mandatori === m.key);
+        let mSum = 0, mCnt = 0;
+        items.forEach(o => {
+          const t = targetMonths.reduce((acc, mk) => acc + (o.monthlyTargets[mk] || 0), 0);
+          if (t > 0) {
+            const v = verifiedMap[o.kode] || 0;
+            mSum += Math.min(100, Math.round((v / t) * 100));
+            mCnt++;
+          }
+        });
+        const mPct = mCnt > 0 ? Math.round(mSum / mCnt) : 0;
+        const badgeCls = mPct >= 80 ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : (mPct >= 50 ? 'bg-amber-100 text-amber-900 border-amber-200' : 'bg-rose-100 text-rose-900 border-rose-200');
+        const barCls = mPct >= 80 ? 'bg-emerald-600' : (mPct >= 50 ? 'bg-amber-500' : 'bg-[#7F1D1D]');
+
+        mandHtml.push(`
+          <div data-elem="${esc(m.key)}" role="button" tabindex="0" aria-label="Lihat rincian ${esc(m.title)}" class="cursor-pointer group border border-slate-200 hover:border-[#7F1D1D] rounded-2xl p-4 bg-slate-50/60 hover:bg-white transition shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-xs text-slate-900 group-hover:text-[#7F1D1D] transition">${esc(m.title)}</span>
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full border tabular-nums ${badgeCls}">${mPct}%</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-1.5 line-clamp-1">${esc(m.desc)}</p>
+            <div class="w-full bg-slate-200 rounded-full h-2 mt-3 overflow-hidden">
+              <div class="${barCls} h-2 rounded-full transition-all duration-500" style="width:${mPct}%"></div>
+            </div>
+            <div class="mt-2.5 flex items-center justify-between text-[10px] font-semibold text-slate-400 group-hover:text-[#7F1D1D]">
+              <span>${mCnt} item aktif</span>
+              <span>Lihat rincian →</span>
+            </div>
+          </div>`);
+      });
+      mandGrid.innerHTML = mandHtml.join('');
+
+      // v4.0: chart mengikuti filter PIC yang sama dengan kartu KPI (konsisten)
+      renderCharts(phaseMonths, targetMonths, activeOtps);
+    }
+
+    function renderMatrixOnly() {
+      const q = (document.getElementById('matrixSearch').value || '').toLowerCase().trim();
+      const tbody = document.getElementById('otpTableBody');
+
+      const filtered = currentMatrixRows.filter(row => {
+        if (matrixChipFilter === 'MANDATORY' && row.mandatori === '-') return false;
+        if (matrixChipFilter === 'LOW' && row.pct >= 50) return false;
+        if (matrixChipFilter === 'PROGRESS' && (row.pct < 50 || row.pct >= 100)) return false;
+        if (matrixChipFilter === 'DONE' && row.pct < 100) return false;
+
+        if (q) {
+          const hay = (row.kode + ' ' + row.program + ' L-' + row.lampiran + ' ' + row.pic + ' ' + row.mandatori).toLowerCase();
+          if (hay.indexOf(q) === -1) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="p-8 text-center text-slate-400">Tidak ada program kerja yang cocok dengan pencarian/filter saat ini.</td></tr>';
+        return;
+      }
+
+      // v4.0: bangun array lalu assign sekali (v3: innerHTML += dalam loop = reflow O(n²))
+      const rows = filtered.map(o => {
+        const barColor = o.pct >= 80 ? 'bg-emerald-600' : (o.pct >= 40 ? 'bg-amber-500' : 'bg-[#7F1D1D]');
+        const mandBadge = o.mandatori !== '-'
+          ? `<span class="bg-amber-100 text-amber-950 border border-amber-200 px-2 py-0.5 rounded-md font-extrabold text-[11px]">${esc(o.mandatori)}</span>`
+          : '<span class="text-slate-300">-</span>';
+        return `
+          <tr data-otp="${esc(o.kode)}" tabindex="0" role="button" aria-label="Buka rincian ${esc(o.program)}" class="hover:bg-rose-50/40 cursor-pointer transition group">
+            <td class="p-3 font-mono font-bold text-[#7F1D1D] whitespace-nowrap">${esc(o.kode)}</td>
+            <td class="p-3 whitespace-nowrap">${getSourceBadge(o.kode)}</td>
+            <td class="p-3 font-semibold text-slate-800 group-hover:text-[#7F1D1D]">${esc(o.program)}</td>
+            <td class="p-3 text-center font-medium text-slate-600">L-${esc(o.lampiran)}</td>
+            <td class="p-3 text-center">${mandBadge}</td>
+            <td class="p-3 text-slate-600 whitespace-nowrap">${esc(o.pic)}</td>
+            <td class="p-3 text-right font-bold text-slate-800 whitespace-nowrap tabular-nums">${o.target.toLocaleString('id-ID')} <span class="text-[10px] font-normal text-slate-400">${esc(o.satuan)}</span></td>
+            <td class="p-3 text-right font-extrabold text-emerald-700 tabular-nums">${o.ver.toLocaleString('id-ID')}</td>
+            <td class="p-3 text-right font-semibold text-amber-600 tabular-nums">${o.pend.toLocaleString('id-ID')}</td>
+            <td class="p-3 w-36">
+              <div class="flex items-center gap-2">
+                <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+                  <div class="${barColor} h-2 rounded-full" style="width:${o.pct}%"></div>
+                </div>
+                <span class="font-extrabold w-9 text-right tabular-nums text-slate-700">${o.pct}%</span>
+              </div>
+            </td>
+          </tr>`;
+      });
+      tbody.innerHTML = rows.join('');
+    }
+
+    /* ================= EXPORT CSV (BOM + anti formula-injection) ================= */
+
+    function csvSafe(v) {
+      const s = String(v === null || v === undefined ? '' : v);
+      return (/^[=+\-@\t\r]/.test(s)) ? "'" + s : s;
+    }
+
+    function exportMatrixCSV() {
+      if (!currentMatrixRows || currentMatrixRows.length === 0) {
+        showToast('Tidak ada data matriks untuk diekspor.', 'warn');
+        return;
+      }
+      const headers = ['Kode_OTP', 'Program_Kerja', 'Lampiran', 'Mandatori_CSMS', 'PIC', 'Satuan', 'Target', 'Terverifikasi', 'Antrean_Verifikasi', 'Persentase_Pemenuhan'];
+      const q = v => '"' + String(csvSafe(v)).replace(/"/g, '""') + '"';
+      const lines = [headers.join(',')];
+      currentMatrixRows.forEach(r => {
+        lines.push([q(r.kode), q(r.program), q('L-' + r.lampiran), q(r.mandatori), q(r.pic), q(r.satuan), r.target, r.ver, r.pend, r.pct + '%'].join(','));
+      });
+      // v4.0: BOM UTF-8 agar terbaca benar di Excel, CRLF untuk kompatibilitas
+      const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Matriks_Kepatuhan_HSSE_SPHR00155A_' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('CSV matriks kepatuhan berhasil diunduh.', 'success');
+    }
+
+    /* ================= DRAWER DETAIL ================= */
+
+    function openProgramDrawer(kodeOtp) {
+      const otp = APP.otpList.find(o => o.kode === kodeOtp);
+      if (!otp) return;
+
+      const phaseMonths = getPhaseMonths(selectedPhase);
+      const relatedLogs = APP.logs.filter(l => l.kodeOtp === kodeOtp && phaseMonths.includes(l.bulan));
+
+      document.getElementById('drawerTag').textContent = otp.kode + ' • LAMPIRAN ' + otp.lampiran;
+      document.getElementById('drawerTitle').textContent = otp.program;
+      document.getElementById('drawerSub').textContent = 'PIC: ' + otp.pic + ' • Satuan: ' + otp.satuan + (otp.mandatori !== '-' ? ' • Mandatori Elemen ' + otp.mandatori : '');
+
+      const monthRowsHtml = phaseMonths.map(m => {
+        const t = otp.monthlyTargets[m] || 0;
+        const v = sumByStatus(otp.kode, [m], 'Terverifikasi');
+        const p = sumByStatus(otp.kode, [m], 'Menunggu Verifikasi');
+        const pct = t > 0 ? Math.min(100, Math.round((v / t) * 100)) : (v > 0 ? 100 : 0);
+        return `
+          <tr class="border-b border-slate-100">
+            <td class="py-2 font-semibold text-slate-700">${esc(formatMonthLabel(m))}</td>
+            <td class="py-2 text-right tabular-nums">${t.toLocaleString('id-ID')}</td>
+            <td class="py-2 text-right font-bold text-emerald-700 tabular-nums">${v.toLocaleString('id-ID')}</td>
+            <td class="py-2 text-right text-amber-600 tabular-nums">${p.toLocaleString('id-ID')}</td>
+            <td class="py-2 text-right font-bold tabular-nums">${t > 0 ? pct + '%' : '-'}</td>
+          </tr>`;
+      }).join('');
+
+      const logsHtml = relatedLogs.length === 0
+        ? '<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-slate-500 text-center">Belum ada dokumen eviden diunggah pada fase ini.</div>'
+        : relatedLogs.map(l => `
+            <div class="p-3 rounded-xl border border-slate-200 bg-white flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-slate-800">${esc(formatMonthLabel(l.bulan))} • ${esc(l.area)} <span class="text-emerald-700">(${l.qty} ${esc(otp.satuan)})</span></div>
+                <div class="text-[11px] text-slate-500">${esc(l.pengunggah)} • Status: <b>${esc(l.status)}</b></div>
+              </div>
+              ${l.urlFile
+                ? `<a href="${esc(l.urlFile)}" target="_blank" rel="noopener" class="shrink-0 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-2.5 py-1.5 rounded-lg">Buka File</a>`
+                : '<span class="shrink-0 text-[10px] text-slate-400 border border-slate-200 rounded-lg px-2.5 py-1.5" title="Tautan file hanya tersedia setelah sesi verifikasi aktif">File terkunci</span>'}
+            </div>`).join('');
+
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200 text-rose-950">
+          <div class="font-bold uppercase text-[10px] tracking-wider text-[#7F1D1D] mb-1">Bukti Wajib Audit / PA CSMS</div>
+          <div>${esc(otp.buktiWajib || 'Dokumen rekaman kegiatan sesuai prosedur HSSE')}</div>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-slate-900 mb-2">Rincian Target vs Realisasi per Bulan</h4>
+          <div class="border border-slate-200 rounded-xl px-3">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 text-[10px] uppercase">
+                  <th scope="col" class="py-2 text-left">Bulan</th>
+                  <th scope="col" class="py-2 text-right">Target</th>
+                  <th scope="col" class="py-2 text-right">Verified</th>
+                  <th scope="col" class="py-2 text-right">Antrean</th>
+                  <th scope="col" class="py-2 text-right">%</th>
+                </tr>
+              </thead>
+              <tbody>${monthRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="font-extrabold text-slate-900 mb-2">Arsip Eviden Terunggah (${relatedLogs.length})</h4>
+          <div class="space-y-2">${logsHtml}</div>
+        </div>`;
+
+      const defaultMonth = phaseMonths[0] || '';
+      document.getElementById('drawerFooter').innerHTML = `
+        <button onclick="closeDrawer()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 font-bold text-xs">Tutup</button>
+        <button data-quick-otp="${esc(otp.kode)}" data-quick-month="${esc(defaultMonth)}" class="px-4 py-2 rounded-xl bg-[#7F1D1D] hover:bg-red-950 text-white font-bold text-xs">
+          + Upload Eviden Program Ini
+        </button>`;
+
+      openDrawer();
+    }
+
+    function openMandatoryDrawer(elemKey) {
+      const def = MANDATORY_DEFS.find(m => m.key === elemKey);
+      if (!def) return;
+      const phaseMonths = getPhaseMonths(selectedPhase);
+      const items = APP.otpList.filter(o => o.status === 'AKTIF' && o.mandatori === elemKey);
+
+      document.getElementById('drawerTag').textContent = 'ELEMEN MANDATORI CSMS HIGH RISK';
+      document.getElementById('drawerTitle').textContent = def.title + ' — ' + def.desc;
+      document.getElementById('drawerSub').textContent = 'Wajib mencapai nilai minimal 6 pada Penilaian Berjalan & Penilaian Akhir PHR';
+
+      const listHtml = items.map(o => {
+        const t = phaseMonths.reduce((acc, m) => acc + (o.monthlyTargets[m] || 0), 0);
+        if (t <= 0) return '';
+        const v = sumByStatus(o.kode, phaseMonths, 'Terverifikasi');
+        const pct = Math.min(100, Math.round((v / t) * 100));
+        return `
+          <div data-open-otp="${esc(o.kode)}" role="button" tabindex="0" aria-label="Buka rincian ${esc(o.program)}" class="cursor-pointer p-3.5 rounded-xl border border-slate-200 hover:border-[#7F1D1D] bg-white transition space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="font-mono text-[11px] font-bold text-[#7F1D1D]">${esc(o.kode)}</span>
+                <div class="font-bold text-slate-900 mt-0.5">${esc(o.program)}</div>
+                <div class="text-[11px] text-slate-500">PIC: ${esc(o.pic)} • Lampiran ${esc(o.lampiran)}</div>
+              </div>
+              <span class="font-extrabold text-xs px-2 py-0.5 rounded-full bg-slate-100 tabular-nums">${pct}%</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5">
+              <div class="bg-[#7F1D1D] h-1.5 rounded-full" style="width:${pct}%"></div>
+            </div>
+          </div>`;
+      }).join('');
+
+      document.getElementById('drawerBody').innerHTML = `
+        <div class="space-y-3">
+          <p class="text-slate-600">Berikut daftar program kerja aktif pada fase terpilih yang menjadi bukti pemenuhan <b>${esc(def.title)}</b>. Klik salah satu program untuk melihat rincian bulanan:</p>
+          ${listHtml || '<div class="p-4 text-center text-slate-400">Tidak ada item bertarget &gt; 0 pada fase ini.</div>'}
+        </div>`;
+
+      document.getElementById('drawerFooter').innerHTML = `
+        <button onclick="closeDrawer()" class="px-4 py-2 rounded-xl bg-slate-800 text-white font-bold text-xs">Tutup</button>`;
+
+      openDrawer();
+    }
+
+    function openDrawer() {
+      document.getElementById('drawerBackdrop').classList.remove('hidden');
+      document.getElementById('detailDrawer').classList.remove('translate-x-full');
+      drawerLastFocus = document.activeElement;
+      const closeBtn = document.querySelector('#detailDrawer button[aria-label="Tutup panel rincian"]');
+      if (closeBtn && closeBtn.focus) closeBtn.focus();
+    }
+
+    function closeDrawer() {
+      document.getElementById('drawerBackdrop').classList.add('hidden');
+      document.getElementById('detailDrawer').classList.add('translate-x-full');
+      if (drawerLastFocus && drawerLastFocus.focus) {
+        try { drawerLastFocus.focus(); } catch (e) {}
+      }
+    }
+
+    /* ================= CHART (pakai indeks + filter PIC konsisten) ================= */
+
+    function renderCharts(phaseMonths, targetMonths, activeOtps) {
+      const otps = activeOtps || [];
+
+      const mLabels = phaseMonths.map(m => formatMonthLabel(m, true));
+      const mData = phaseMonths.map(m => {
+        let sum = 0, cnt = 0;
+        otps.forEach(o => {
+          const t = o.monthlyTargets[m] || 0;
+          if (t > 0) {
+            const v = sumByStatus(o.kode, [m], 'Terverifikasi');
+            sum += Math.min(100, Math.round((v / t) * 100));
+            cnt++;
+          }
+        });
+        return cnt > 0 ? Math.round(sum / cnt) : 0;
+      });
+
+      if (chartMonthlyObj) chartMonthlyObj.destroy();
+      chartMonthlyObj = new Chart(document.getElementById('chartMonthly'), {
+        type: 'bar',
+        data: {
+          labels: mLabels,
+          datasets: [{
+            label: 'Ketercapaian (%)',
+            data: mData,
+            backgroundColor: '#7F1D1D',
+            hoverBackgroundColor: '#991B1B',
+            borderRadius: 8,
+            maxBarThickness: 38
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      const pLabels = APP.config.pics;
+      const pData = pLabels.map(pic => {
+        const items = otps.filter(o => o.pic === pic);
+        let sum = 0, cnt = 0;
+        items.forEach(o => {
+          const t = targetMonths.reduce((acc, m) => acc + (o.monthlyTargets[m] || 0), 0);
+          if (t > 0) {
+            const v = sumByStatus(o.kode, targetMonths, 'Terverifikasi');
+            sum += Math.min(100, Math.round((v / t) * 100));
+            cnt++;
+          }
+        });
+        return cnt > 0 ? Math.round(sum / cnt) : 0;
+      });
+
+      if (chartPicObj) chartPicObj.destroy();
+      chartPicObj = new Chart(document.getElementById('chartPic'), {
+        type: 'bar',
+        data: {
+          labels: pLabels,
+          datasets: [{
+            label: 'Ketercapaian (%)',
+            data: pData,
+            backgroundColor: '#047857',
+            hoverBackgroundColor: '#065f46',
+            borderRadius: 8,
+            maxBarThickness: 24
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' } },
+            y: { grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    /* ================= UPLOAD ================= */
+
+    function onUploadMonthChange() {
+      const m = document.getElementById('upBulan').value;
+      document.getElementById('upPhaseHint').textContent = 'Acuan: ' + getPhaseNameByMonth(m);
+      populateOtpDropdown();
+    }
+
+    function populateOtpDropdown() {
+      const picFilter = document.getElementById('upPicFilter').value;
+      const month = document.getElementById('upBulan').value;
+      const showZero = document.getElementById('chkShowZero').checked;
+      const sel = document.getElementById('upOtp');
+      const prev = sel.value;
+      sel.innerHTML = '<option value="">-- Pilih Program Kerja --</option>';
+
+      APP.otpList
+        .filter(o => {
+          if (o.status !== 'AKTIF') return false;
+          if (picFilter !== 'ALL' && o.pic !== picFilter) return false;
+          const mTarget = o.monthlyTargets[month] || 0;
+          if (!showZero && mTarget <= 0) return false;
+          return true;
+        })
+        .forEach(o => {
+          const mTarget = o.monthlyTargets[month] || 0;
+          const opt = document.createElement('option');
+          opt.value = o.kode;
+          opt.textContent = mTarget > 0 ? o.program : o.program + ' (Target 0 bln ini)';
+          sel.appendChild(opt);
+        });
+      if (prev && [...sel.options].some(o => o.value === prev)) sel.value = prev;
+      showOtpHint();
+    }
+
+    function showOtpHint() {
+      const kode = document.getElementById('upOtp').value;
+      const box = document.getElementById('otpHintBox');
+      const lbl = document.getElementById('lblSatuan');
+      const item = APP.otpList.find(o => o.kode === kode);
+      if (!item) {
+        box.classList.add('hidden');
+        lbl.textContent = 'Dokumen';
+        return;
+      }
+      const month = document.getElementById('upBulan').value;
+      const mTarget = item.monthlyTargets[month] || 0;
+      lbl.textContent = item.satuan || 'Dokumen';
+      box.innerHTML = `<b>Target Bulan Ini:</b> ${mTarget.toLocaleString('id-ID')} ${esc(item.satuan)} • <b>Folder:</b> Lampiran ${esc(item.lampiran)} • <b>PIC:</b> ${esc(item.pic)}<br><b>Bukti Wajib:</b> ${esc(item.buktiWajib)}`;
+      box.classList.remove('hidden');
+    }
+
+    function handleUpload(e) {
+      e.preventDefault();
+      const fileInput = document.getElementById('upFile');
+      const file = fileInput.files[0];
+      if (!file) return alert('Pilih file terlebih dahulu.');
+
+      const maxMb = (APP && APP.config && APP.config.maxUploadMb) ? Number(APP.config.maxUploadMb) : 10;
+      if (file.size > maxMb * 1024 * 1024) {
+        return alert('Ukuran file melebihi batas ' + maxMb + ' MB (file Anda: ' + (file.size / (1024 * 1024)).toFixed(1) + ' MB). Silakan kompres atau pecah dokumen.');
+      }
+      const ext = (file.name.split('.').pop() || '').toLowerCase();
+      if (CLIENT_ALLOWED_EXT.indexOf(ext) === -1) {
+        return alert('Jenis file .' + ext + ' tidak diizinkan. Yang diizinkan: ' + CLIENT_ALLOWED_EXT.join(', ') + '.');
+      }
+      if (/^(text\/html|image\/svg|application\/xhtml|text\/javascript|application\/javascript)/i.test(file.type || '')) {
+        return alert('Jenis file berisi kode aktif (HTML/SVG/JS) tidak diizinkan demi keamanan.');
+      }
+
+      const kode = document.getElementById('upOtp').value;
+      const otp = APP.otpList.find(o => o.kode === kode);
+      if (!otp) return alert('Pilih program kerja terlebih dahulu.');
+
+      const qtyRaw = Number(document.getElementById('upQty').value);
+      if (!isFinite(qtyRaw) || qtyRaw < 1 || Math.round(qtyRaw) !== qtyRaw) {
+        return alert('Jumlah realisasi harus berupa bilangan bulat minimal 1.');
+      }
+
+      const btn = document.getElementById('btnSubmitUpload');
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loader"></span> Mengunggah ke Google Drive...';
+
+      const reader = new FileReader();
+      reader.onload = function (evt) {
+        const base64 = evt.target.result.split(',')[1];
+        // v4.0: program/lampiran/PIC tidak lagi dikirim klien — server mengambil
+        // langsung dari Master_OTP (anti-spoofing).
+        const payload = {
+          bulan: document.getElementById('upBulan').value,
+          area: document.getElementById('upArea').value,
+          kodeOtp: otp.kode,
+          pengunggah: document.getElementById('upNama').value.trim(),
+          emailPengunggah: document.getElementById('upEmail').value.trim(),
+          qty: Math.round(qtyRaw),
+          keterangan: document.getElementById('upKet').value.trim(),
+          replacesId: document.getElementById('upReplacesId').value,
+          fileName: file.name,
+          mimeType: file.type,
+          fileBase64: base64
+        };
+
+        google.script.run
+          .withSuccessHandler(res => {
+            btn.disabled = false;
+            btn.innerHTML = 'Unggah Eviden ke Google Drive';
+            const box = document.getElementById('uploadResult');
+            const waText = [
+              '*NOTIFIKASI UPLOAD EVIDEN HSSE (SPHR00155A)*',
+              'Halo HES Manager, saya telah mengunggah eviden baru untuk diverifikasi:',
+              '• *Program:* ' + payload.kodeOtp,
+              '• *Periode:* ' + formatMonthLabel(payload.bulan) + ' (' + payload.area + ')',
+              '• *Pengunggah:* ' + payload.pengunggah,
+              '• *File Drive:* ' + res.url
+            ].join('\n');
+            const waNum = (APP && APP.config && APP.config.waHesManager) ? APP.config.waHesManager : '';
+            const waHref = waNum
+              ? 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(waText)
+              : 'https://wa.me/?text=' + encodeURIComponent(waText);
+            const emailInfo = res.hesNotifiedEmail
+              ? '<div class="mt-1 text-emerald-800">✓ Notifikasi email otomatis telah dikirim ke HES Manager (<code>' + esc(res.hesNotifiedEmail) + '</code>).</div>'
+              : '';
+
+            box.className = 'mt-4 p-4 rounded-xl text-xs bg-emerald-50 border border-emerald-200 text-emerald-950 space-y-2';
+            box.innerHTML = `
+              <div class="font-bold text-sm">✓ Berhasil diunggah ke Google Drive!</div>
+              <div>File: <code>${esc(res.fileName)}</code></div>
+              <div>ID Eviden: <code>${esc(res.id)}</code> — status <b>Menunggu Verifikasi</b>.</div>
+              ${emailInfo}
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a href="${esc(res.url)}" target="_blank" rel="noopener" class="bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold px-3 py-1.5 rounded-lg">Buka File Drive</a>
+                <a href="${esc(waHref)}" target="_blank" rel="noopener" class="bg-green-700 hover:bg-green-800 text-white font-bold px-3 py-1.5 rounded-lg">Kabari HES Manager via WA</a>
+              </div>`;
+            box.classList.remove('hidden');
+            cancelRevisionMode();
+            document.getElementById('uploadForm').reset();
+            onUploadMonthChange();
+            showToast('Eviden berhasil diunggah & menunggu verifikasi HES Manager.', 'success');
+            loadData(true);
+            box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          })
+          .withFailureHandler(err => {
+            btn.disabled = false;
+            btn.innerHTML = 'Unggah Eviden ke Google Drive';
+            showToast('Gagal mengunggah: ' + err.message, 'error');
+          })
+          .uploadEvidence(payload);
+      };
+      reader.onerror = function () {
+        btn.disabled = false;
+        btn.innerHTML = 'Unggah Eviden ke Google Drive';
+        alert('Gagal membaca file. Silakan pilih ulang file eviden.');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    /* ================= VERIFIKASI (token + auto-lock + modal revisi) ================= */
+
+    function updateVerifyLockUI() {
+      const needPin = APP && APP.config && APP.config.hasVerifyPin;
+      const hasSession = Boolean(verifiedToken || legacyPin);
+      const lockBox = document.getElementById('verifyLockBox');
+      const unlockedBox = document.getElementById('verifyUnlockedContent');
+      const btnLock = document.getElementById('btnLockVerify');
+      const info = document.getElementById('verifySessionInfo');
+
+      if (!needPin) {
+        lockBox.classList.add('hidden');
+        unlockedBox.classList.remove('hidden');
+        btnLock.classList.add('hidden');
+        if (info) info.classList.add('hidden');
+        return;
+      }
+
+      if (info) info.classList.toggle('hidden', !hasSession);
+
+      if (hasSession) {
+        lockBox.classList.add('hidden');
+        unlockedBox.classList.remove('hidden');
+        btnLock.classList.remove('hidden');
+      } else {
+        lockBox.classList.remove('hidden');
+        unlockedBox.classList.add('hidden');
+        btnLock.classList.add('hidden');
+      }
+    }
+
+    function unlockVerifyPanel(e) {
+      e.preventDefault();
+      const pinVal = document.getElementById('inputHesPin').value.trim();
+      if (!pinVal) return;
+      const btn = document.getElementById('btnUnlockPin');
+      btn.disabled = true;
+      btn.textContent = 'Memeriksa PIN...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'Buka Kunci Panel Verifikasi';
+          if (res && res.valid) {
+            if (res.token) {
+              verifiedToken = res.token;      // v4: simpan token, BUKAN pin
+              legacyPin = '';
+              try { sessionStorage.setItem('hsse_verify_token', verifiedToken); } catch (e2) {}
+            } else {
+              legacyPin = pinVal;              // server belum v4 — pin hanya di memori
+              verifiedToken = '';
+            }
+            document.getElementById('inputHesPin').value = '';
+            lastVerifyActivity = Date.now();
+            updateVerifyLockUI();
+            loadData(true); // tarik data sensitif (URL file, email, WA)
+            showToast('Panel verifikasi terbuka. Sesi terkunci otomatis setelah 20 menit tidak aktif.', 'success');
+          } else {
+            alert((res && res.message) || 'PIN salah.');
+          }
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Buka Kunci Panel Verifikasi';
+          alert('Gagal memeriksa PIN: ' + err.message);
+        })
+        .verifyHesPin(pinVal);
+    }
+
+    function lockVerifyPanel(silentLock) {
+      verifiedToken = '';
+      legacyPin = '';
+      try { sessionStorage.removeItem('hsse_verify_token'); } catch (e) {}
+      updateVerifyLockUI();
+      if (APP) loadData(true); // segarkan agar data sensitif tidak tertinggal
+    }
+
+    function renderVerifyList() {
+      const fltStatus = document.getElementById('fltVerifyStatus').value;
+      const fltPhase = document.getElementById('fltVerifyPhase').value;
+      const allowedMonths = getPhaseMonths(fltPhase);
+      const container = document.getElementById('verifyList');
+
+      const items = APP.logs.filter(l =>
+        (fltStatus === 'ALL' || l.status === fltStatus) &&
+        (fltPhase === 'ALL' || allowedMonths.includes(l.bulan))
+      );
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="enterprise-card p-8 text-center text-sm text-slate-400">Tidak ada eviden dengan filter yang dipilih.</div>';
+        return;
+      }
+
+      container.innerHTML = items.map(l => {
+        const stColor = l.status === 'Terverifikasi' ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                      : (l.status === 'Perlu Revisi' ? 'bg-rose-100 text-rose-900 border-rose-200'
+                      : (l.status === 'Sudah Direvisi' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-amber-100 text-amber-900 border-amber-200'));
+        const phTag = esc(getPhaseNameByMonth(l.bulan).split(':')[0]);
+        return `
+          <div class="enterprise-card p-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${stColor}">${esc(l.status)}</span>
+                <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-700">${phTag}</span>
+                <span class="font-mono text-xs font-bold text-[#7F1D1D]">${esc(l.kodeOtp)}</span>
+                <span class="text-xs font-semibold text-slate-600">• ${esc(formatMonthLabel(l.bulan))} • ${esc(l.area)} • L-${esc(l.lampiran)}</span>
+              </div>
+              <div class="font-bold text-sm text-slate-900">${esc(l.program)} <span class="text-emerald-700 font-bold">(Qty: ${l.qty})</span></div>
+              <div class="text-xs text-slate-500">Pengunggah: <b>${esc(l.pengunggah)}</b> (${esc(l.pic)}) ${l.emailPengunggah ? '• ' + esc(l.emailPengunggah) : ''} • ${esc(l.timestamp)}</div>
+              ${l.keterangan ? `<div class="text-xs text-slate-600 italic">"${esc(l.keterangan)}"</div>` : ''}
+              ${l.catatanHes ? `<div class="text-xs text-rose-900 bg-rose-50 px-3 py-1.5 rounded-lg border border-rose-200 mt-1">Catatan ${esc(l.verifikator || 'HES Manager')}: <b>${esc(l.catatanHes)}</b></div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+              ${l.urlFile
+                ? `<a href="${esc(l.urlFile)}" target="_blank" rel="noopener" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-3 py-2 rounded-xl transition">Lihat File</a>`
+                : '<span class="text-[10px] text-slate-400 border border-slate-200 rounded-xl px-3 py-2">File terkunci</span>'}
+              ${l.status === 'Perlu Revisi' ? `<a href="${esc(buildWhatsAppUrl(l.id))}" target="_blank" rel="noopener" class="bg-green-700 hover:bg-green-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">Kabari WA</a>` : ''}
+              ${l.status !== 'Terverifikasi' ? `<button data-act="approve" data-id="${esc(l.id)}" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-xl transition">Setujui</button>` : ''}
+              ${l.status !== 'Perlu Revisi' ? `<button data-act="revise" data-id="${esc(l.id)}" class="bg-[#7F1D1D] hover:bg-red-950 text-white text-xs font-bold px-3 py-2 rounded-xl transition">Minta Revisi</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function verifyItem(id, newStatus) {
+      const item = APP.logs.find(l => l.id === id);
+      const label = item ? (item.program + ' — ' + formatMonthLabel(item.bulan)) : id;
+      if (!window.confirm('Setujui eviden berikut?\n\n' + label + '\n\nPersetujuan tercatat di Audit_Log dan langsung memperbarui dashboard.')) return;
+      const verifikator = document.getElementById('verifikatorName').value.trim() || 'HES Manager';
+      doVerify(id, newStatus, verifikator, '');
+    }
+
+    function openReviseModal(id) {
+      const l = APP.logs.find(x => x.id === id);
+      if (!l) return;
+      reviseModalCtx = id;
+      modalLastFocus = document.activeElement;
+      document.getElementById('reviseModalSub').textContent = l.program + ' • ' + formatMonthLabel(l.bulan) + ' • ' + l.pengunggah;
+      document.getElementById('reviseNote').value = '';
+      document.getElementById('reviseNoteCount').textContent = '0';
+      const mb = document.getElementById('modalBackdrop');
+      mb.classList.remove('hidden');
+      mb.classList.add('flex');
+      document.getElementById('reviseNote').focus();
+    }
+
+    function closeReviseModal() {
+      const mb = document.getElementById('modalBackdrop');
+      mb.classList.add('hidden');
+      mb.classList.remove('flex');
+      reviseModalCtx = null;
+      if (modalLastFocus && modalLastFocus.focus) {
+        try { modalLastFocus.focus(); } catch (e) {}
+      }
+    }
+
+    function submitReviseFromModal() {
+      const catatan = document.getElementById('reviseNote').value.trim();
+      if (!catatan) {
+        showToast('Catatan revisi wajib diisi agar pengunggah tahu yang harus diperbaiki.', 'warn');
+        document.getElementById('reviseNote').focus();
+        return;
+      }
+      const id = reviseModalCtx;
+      const verifikator = document.getElementById('verifikatorName').value.trim() || 'HES Manager';
+      closeReviseModal();
+      if (id) doVerify(id, 'Perlu Revisi', verifikator, catatan);
+    }
+
+    function doVerify(id, newStatus, verifikator, catatan) {
+      google.script.run
+        .withSuccessHandler(res => {
+          if (newStatus === 'Perlu Revisi') {
+            showToast((res && res.emailSentTo)
+              ? 'Status "Perlu Revisi" disimpan. Email notifikasi terkirim ke: ' + res.emailSentTo
+              : 'Status "Perlu Revisi" disimpan & tercatat di Audit_Log.', 'success');
+          } else {
+            showToast('Eviden disetujui & tercatat di Audit_Log.', 'success');
+          }
+          loadData(true);
+        })
+        .withFailureHandler(err => {
+          const msg = String((err && err.message) || err);
+          if (msg.indexOf('sesi') !== -1 || msg.indexOf('PIN') !== -1 || msg.indexOf('kunci') !== -1) {
+            lockVerifyPanel();
+          }
+          showToast('Gagal memperbarui status: ' + msg, 'error');
+        })
+        .updateVerification({ id: id, status: newStatus, verifikator: verifikator, catatanHes: catatan, token: verifiedToken, pin: legacyPin });
+    }
+
+    /* ================= EXPIRING TRACKER ================= */
+
+    function renderExpiring() {
+      const tbody = document.getElementById('expTableBody');
+      if (!APP.expiring || APP.expiring.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="p-6 text-center text-slate-400">Belum ada data di Expiring Tracker.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = APP.expiring.map(e => {
+        let badge = '<span class="bg-emerald-100 text-emerald-900 border border-emerald-200 px-2.5 py-0.5 rounded-full font-bold">AMAN</span>';
+        if (e.sisaHari !== null && e.sisaHari < 0) {
+          badge = '<span class="bg-[#7F1D1D] text-white px-2.5 py-0.5 rounded-full font-bold">EXPIRED (' + Math.abs(e.sisaHari) + ' hr)</span>';
+        } else if (e.sisaHari !== null && e.sisaHari <= 30) {
+          badge = '<span class="bg-amber-100 text-amber-900 border border-amber-200 px-2.5 py-0.5 rounded-full font-bold">' + e.sisaHari + ' HARI LAGI</span>';
+        }
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3">${badge}</td>
+            <td class="p-3 font-bold text-slate-800">${esc(e.kategori)}</td>
+            <td class="p-3 text-slate-700">${esc(e.nama)}</td>
+            <td class="p-3 font-mono text-slate-600">${esc(e.nomor)}</td>
+            <td class="p-3">${esc(e.area)}</td>
+            <td class="p-3">${esc(e.pic)}</td>
+            <td class="p-3 font-bold tabular-nums">${esc(e.tglBerlaku)}</td>
+            <td class="p-3 text-slate-600">${esc(e.statusTindakLanjut)}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    function handleAddExpiring(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btnAddExp');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan...';
+      google.script.run
+        .withSuccessHandler(() => {
+          btn.disabled = false;
+          btn.textContent = 'Simpan ke Tracker';
+          document.getElementById('expFormBox').classList.add('hidden');
+          e.target.reset();
+          showToast('Item expiring berhasil ditambahkan.', 'success');
+          loadData(true);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Simpan ke Tracker';
+          showToast('Gagal menyimpan: ' + err.message, 'error');
+        })
+        .addExpiringItem({
+          kategori: document.getElementById('expKat').value.trim(),
+          nama: document.getElementById('expNama').value.trim(),
+          nomor: document.getElementById('expNomor').value.trim(),
+          area: document.getElementById('expArea').value,
+          pic: document.getElementById('expPic').value,
+          tglBerlaku: document.getElementById('expTgl').value,
+          statusTindakLanjut: document.getElementById('expStatus').value.trim()
+        });
+    }
+
+    /* ================= EVENT DELEGATION & SIKLUS HIDUP ================= */
+
+    document.getElementById('phasePills').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-phase]');
+      if (btn) selectPhase(btn.getAttribute('data-phase'));
+    });
+
+    document.getElementById('otpTableBody').addEventListener('click', function (e) {
+      const tr = e.target.closest('tr[data-otp]');
+      if (tr) openProgramDrawer(tr.getAttribute('data-otp'));
+    });
+    document.getElementById('otpTableBody').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const tr = e.target.closest('tr[data-otp]');
+      if (tr) { e.preventDefault(); openProgramDrawer(tr.getAttribute('data-otp')); }
+    });
+
+    document.getElementById('mandatoryGrid').addEventListener('click', function (e) {
+      const el = e.target.closest('[data-elem]');
+      if (el) openMandatoryDrawer(el.getAttribute('data-elem'));
+    });
+    document.getElementById('mandatoryGrid').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const el = e.target.closest('[data-elem]');
+      if (el) { e.preventDefault(); openMandatoryDrawer(el.getAttribute('data-elem')); }
+    });
+
+    document.getElementById('drawerBody').addEventListener('click', function (e) {
+      const el = e.target.closest('[data-open-otp]');
+      if (el) openProgramDrawer(el.getAttribute('data-open-otp'));
+    });
+
+    document.getElementById('drawerFooter').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-quick-otp]');
+      if (btn) quickUploadForProgram(btn.getAttribute('data-quick-otp'), btn.getAttribute('data-quick-month'));
+    });
+
+    document.getElementById('revisionAlertList').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-revise-id]');
+      if (btn) startRevisionUpload(btn.getAttribute('data-revise-id'));
+    });
+
+    document.getElementById('verifyList').addEventListener('click', function (e) {
+      const btn = e.target.closest('button[data-act]');
+      if (!btn) return;
+      const id = btn.getAttribute('data-id');
+      if (btn.getAttribute('data-act') === 'approve') verifyItem(id, 'Terverifikasi');
+      else openReviseModal(id);
+    });
+
+    document.getElementById('btnReviseCancel').addEventListener('click', closeReviseModal);
+    document.getElementById('btnReviseSubmit').addEventListener('click', submitReviseFromModal);
+    document.getElementById('reviseNote').addEventListener('input', function () {
+      document.getElementById('reviseNoteCount').textContent = String(this.value.length);
+    });
+    document.getElementById('modalBackdrop').addEventListener('click', function (e) {
+      if (e.target === this) closeReviseModal();
+    });
+
+    // ESC menutup modal / drawer (aksesibilitas keyboard)
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') {
+        const mb = document.getElementById('modalBackdrop');
+        if (!mb.classList.contains('hidden')) { closeReviseModal(); return; }
+        const dr = document.getElementById('detailDrawer');
+        if (!dr.classList.contains('translate-x-full')) closeDrawer();
+      }
+    });
+
+    // Auto-lock sesi verifikasi setelah 20 menit idle
+    ['click', 'keydown', 'touchstart', 'scroll'].forEach(evt => {
+      document.addEventListener(evt, () => { lastVerifyActivity = Date.now(); }, { passive: true });
+    });
+    setInterval(function () {
+      if ((verifiedToken || legacyPin) && APP && APP.config && APP.config.hasVerifyPin && (Date.now() - lastVerifyActivity > VERIFY_IDLE_MS)) {
+        lockVerifyPanel();
+        showToast('Sesi verifikasi terkunci otomatis setelah 20 menit tidak aktif.', 'warn');
+      }
+    }, 30000);
+
+    // Auto-refresh senyap tiap 5 menit (hanya tab aktif, tidak saat modal/drawer terbuka)
+    setInterval(function () {
+      if (APP_MODE !== 'full' || !APP || isLoading) return;
+      if (document.visibilityState !== 'visible') return;
+      const modalOpen = !document.getElementById('modalBackdrop').classList.contains('hidden');
+      const drawerOpen = !document.getElementById('detailDrawer').classList.contains('translate-x-full');
+      if (modalOpen || drawerOpen) return;
+      loadData(true);
+    }, 5 * 60 * 1000);
   </script>
 </body>
 </html>
