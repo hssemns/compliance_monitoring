@@ -652,12 +652,15 @@
   <script>
     'use strict';
 
-    // BUILD STAMP v4.1.1 — alat verifikasi deploy TANPA membandingkan ukuran
+    // BUILD STAMP v4.1.2 — alat verifikasi deploy TANPA membandingkan ukuran
     // file: setelah aplikasi termuat penuh, subjudul header menampilkan
-    // "BUILD v4.1.1 (2026-12-04)". Jika badge sudah v4.1 tetapi tulisan BUILD
+    // "BUILD v4.1.2 (2026-12-04)". Jika badge sudah v4.1 tetapi tulisan BUILD
     // tidak muncul, berarti /exec masih menjalankan versi lama (lupa klik
     // "New version" pada Manage deployments).
-    var HSSE_BUILD = 'v4.1.1 (2026-12-04)';
+    // v4.1.2: STATIC-HOST GUARD — file yang dibuka tanpa backend GAS
+    // (URL utama GitHub Pages) kini menampilkan kartu penjelasan + tautan
+    // portal yang benar, bukan spinner abadi tanpa informasi.
+    var HSSE_BUILD = 'v4.1.2 (2026-12-04)';
 
     /* ======================================================================
      * HSSE COMPLIANCE HUB v4.0 — HARDENED CLIENT
@@ -848,7 +851,43 @@
 
     /* ================= PEMUATAN DATA ================= */
 
+    /* STATIC-HOST GUARD v4.1.2 — deteksi file yang disajikan TANPA backend
+     * Google Apps Script (contoh: index.html repo ter-buka langsung di URL
+     * utama GitHub Pages https://…github.io/repo/). Di sana google.script.run
+     * tidak ada: boot gagal senyap dan pengguna hanya melihat spinner abadi
+     * tanpa penjelasan. Guard menampilkan kartu penyebab + tautan portal yang
+     * benar, lalu membatalkan boot agar loadData() tidak pernah dipanggil.
+     * Di dalam GAS / portal /upload, google.script.run selalu ada sehingga
+     * guard ini no-op dan boot berjalan normal seperti biasa. */
+    function hsseStaticHostNotice() {
+      var hasBackend = false;
+      try {
+        hasBackend = !!(window.google && window.google.script && window.google.script.run);
+      } catch (e) { hasBackend = false; }
+      if (hasBackend) return false;
+
+      var el = document.getElementById('globalLoading');
+      if (el) {
+        el.innerHTML = '<div class="max-w-xl mx-auto bg-amber-50 border border-amber-200 border-l-4 border-l-amber-600 rounded-2xl p-6 text-left shadow-sm">' +
+          '<p class="font-extrabold text-amber-900 text-sm">Halaman ini dibuka tanpa backend Google Apps Script</p>' +
+          '<p class="text-xs text-amber-800 mt-2 leading-relaxed">File ini adalah kode aplikasi HSSE yang <b>wajib dijalankan dari Apps Script</b>. Saat disajikan sebagai file statis (misalnya URL utama GitHub Pages), fungsi komunikasi data <b>google.script.run</b> tidak tersedia, sehingga aplikasi berhenti di layar pemuatan.</p>' +
+          '<p class="text-xs text-amber-800 mt-3 leading-relaxed">Gunakan tautan yang benar:</p>' +
+          '<ul class="text-xs text-amber-800 mt-1 leading-relaxed list-disc list-inside">' +
+          '<li>Portal PIC (Upload Eviden): <b>https://hssemns.github.io/compliance_monitoring/upload</b></li>' +
+          '<li>Aplikasi penuh: URL <b>/exec</b> deployment Apps Script Anda</li>' +
+          '</ul>' +
+          '<p class="text-[11px] text-amber-700 mt-3">Static-Host Guard aktif — ' + HSSE_BUILD + '</p>' +
+          '</div>';
+      }
+      var dot = document.getElementById('syncDot');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-500';
+      var t = document.getElementById('lastSyncTime');
+      if (t) t.textContent = 'hosting statis';
+      return true;
+    }
+
     window.onload = () => {
+      if (hsseStaticHostNotice()) return;
       applyModeLayout();
       loadData(false);
     };
@@ -2178,7 +2217,7 @@
 
   <!-- WATCHDOG BOOT v4.1 — script terpisah: tetap hidup walau script utama gagal parse -->
   <script>
-    var WD_BUILD = 'v4.1.1 (2026-12-04)';
+    var WD_BUILD = 'v4.1.2 (2026-12-04)';
     setTimeout(function () {
       if (window.__HSSE_BOOTED) return;
       var el = document.getElementById('globalLoading');
