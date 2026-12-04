@@ -2161,6 +2161,28 @@
       if (modalOpen || drawerOpen) return;
       loadData(true);
     }, 5 * 60 * 1000);
+
+    // WATCHDOG v4.0: tanda bahwa script utama tereksekusi UTUH sampai baris
+    // akhir. Jika file Index.html terpotong/rusak saat deploy (syntax error),
+    // tanda ini tidak pernah ter-set dan watchdog di bawah menampilkan pesan
+    // error yang jelas — bukan spinner abadi yang membingungkan pengguna.
+    window.__HSSE_BOOTED = true;
+  </script>
+
+  <!-- WATCHDOG BOOT v4.0 — script terpisah: tetap hidup walau script utama gagal parse -->
+  <script>
+    setTimeout(function () {
+      if (window.__HSSE_BOOTED) return;
+      var el = document.getElementById('globalLoading');
+      if (!el) return;
+      el.innerHTML = '<div class="max-w-xl mx-auto bg-rose-50 border border-rose-200 border-l-4 border-l-rose-700 rounded-2xl p-6 text-left shadow-sm">' +
+        '<p class="font-extrabold text-rose-900 text-sm">Gagal Memulai Aplikasi — Kode Tidak Termuat Utuh</p>' +
+        '<p class="text-xs text-rose-800 mt-2 leading-relaxed">File aplikasi yang dideploy kemungkinan besar terpotong atau rusak saat proses unggah/sinkronisasi, sehingga kode JavaScript utama tidak pernah tereksekusi. Halaman tidak akan pernah selesai dimuat.</p>' +
+        '<p class="text-xs text-rose-800 mt-2 leading-relaxed">Solusi: unggah ulang file <b>Index.html</b> yang utuh ke project Apps Script, lalu buat versi baru pada deployment (Deploy &rarr; Manage deployments &rarr; Edit &rarr; Version: New version). Jika masih gagal, hubungi admin sistem HES.</p>' +
+        '</div>';
+      var dot = document.getElementById('syncDot');
+      if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-600';
+    }, 8000);
   </script>
 </body>
 </html>
