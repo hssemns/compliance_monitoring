@@ -124,7 +124,7 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span id="hdrModeBadge" class="bg-amber-400/20 text-amber-200 border border-amber-300/30 text-[10px] font-extrabold tracking-wider uppercase px-2 py-0.5 rounded-md">
-              HSSE ENTERPRISE v4.0
+              HSSE ENTERPRISE v4.1
             </span>
             <span id="hdrClientTag" class="hidden sm:inline-block text-[11px] text-rose-200/90 font-medium">
               PT Pertamina Hulu Rokan • Kontrak SPHR00155A
@@ -652,6 +652,13 @@
   <script>
     'use strict';
 
+    // BUILD STAMP v4.1.1 — alat verifikasi deploy TANPA membandingkan ukuran
+    // file: setelah aplikasi termuat penuh, subjudul header menampilkan
+    // "BUILD v4.1.1 (2026-12-04)". Jika badge sudah v4.1 tetapi tulisan BUILD
+    // tidak muncul, berarti /exec masih menjalankan versi lama (lupa klik
+    // "New version" pada Manage deployments).
+    var HSSE_BUILD = 'v4.1.1 (2026-12-04)';
+
     /* ======================================================================
      * HSSE COMPLIANCE HUB v4.0 — HARDENED CLIENT
      * Perubahan utama vs v3.0:
@@ -713,7 +720,7 @@
     function esc(v) {
       return String(v === null || v === undefined ? '' : v)
         .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+        .split('\x22').join('&quot;').split('\x27').join('&#39;');
     }
 
     /** Tampilkan angka dengan pemisah ribuan id-ID; bukan angka → teks apa adanya. */
@@ -919,7 +926,7 @@
       recomputeMsgOrigins();
 
       document.getElementById('hdrTitle').textContent = data.config.judulProyek;
-      document.getElementById('hdrSub').textContent = data.config.kontraktor + ' • ' + data.config.versiAktif;
+      document.getElementById('hdrSub').textContent = data.config.kontraktor + ' • ' + data.config.versiAktif + ' • BUILD ' + HSSE_BUILD;
       document.getElementById('hdrClientTag').textContent = data.config.klien + ' • Kontrak ' + data.config.noKontrak;
 
       // Tombol Drive hanya tampil bila URL tersedia (sesi verifikasi aktif / tanpa PIN)
@@ -993,7 +1000,7 @@
       if (!APP || !APP.laggingList) return null;
       const item = APP.laggingList.find(x => x.kode === code);
       if (!item) return null;
-      const m = String(item.aktual || '').match(/(\d+)\s*\//);
+      const m = String(item.aktual || '').match(/(\d+)\s*[/]/);
       const n = m ? parseInt(m[1], 10) : parseInt(item.aktual, 10);
       return isNaN(n) ? null : n;
     }
@@ -1125,7 +1132,7 @@
         '• *Catatan HES Manager:* "' + (l.catatanHes || 'Mohon lengkapi/perbaiki dokumen') + '"',
         '• *Portal Upload PIC:* ' + picPortalUrl
       ].join('\n');
-      return 'https://wa.me/?text=' + encodeURIComponent(text);
+      return 'https:\/\/wa.me\/?text=' + encodeURIComponent(text);
     }
 
     /* ================= FASE & FILTER ================= */
@@ -1423,7 +1430,7 @@
         return;
       }
       const headers = ['Kode_OTP', 'Program_Kerja', 'Lampiran', 'Mandatori_CSMS', 'PIC', 'Satuan', 'Target', 'Terverifikasi', 'Antrean_Verifikasi', 'Persentase_Pemenuhan'];
-      const q = v => '"' + String(csvSafe(v)).replace(/"/g, '""') + '"';
+      const q = v => '\x22' + String(csvSafe(v)).split('\x22').join('\x22\x22') + '\x22';
       const lines = [headers.join(',')];
       currentMatrixRows.forEach(r => {
         lines.push([q(r.kode), q(r.program), q('L-' + r.lampiran), q(r.mandatori), q(r.pic), q(r.satuan), r.target, r.ver, r.pend, r.pct + '%'].join(','));
@@ -1783,8 +1790,8 @@
             ].join('\n');
             const waNum = (APP && APP.config && APP.config.waHesManager) ? APP.config.waHesManager : '';
             const waHref = waNum
-              ? 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(waText)
-              : 'https://wa.me/?text=' + encodeURIComponent(waText);
+              ? 'https:\/\/wa.me\/' + waNum + '?text=' + encodeURIComponent(waText)
+              : 'https:\/\/wa.me\/?text=' + encodeURIComponent(waText);
             const emailInfo = res.hesNotifiedEmail
               ? '<div class="mt-1 text-emerald-800">✓ Notifikasi email otomatis telah dikirim ke HES Manager (<code>' + esc(res.hesNotifiedEmail) + '</code>).</div>'
               : '';
@@ -2169,16 +2176,17 @@
     window.__HSSE_BOOTED = true;
   </script>
 
-  <!-- WATCHDOG BOOT v4.0 — script terpisah: tetap hidup walau script utama gagal parse -->
+  <!-- WATCHDOG BOOT v4.1 — script terpisah: tetap hidup walau script utama gagal parse -->
   <script>
+    var WD_BUILD = 'v4.1.1 (2026-12-04)';
     setTimeout(function () {
       if (window.__HSSE_BOOTED) return;
       var el = document.getElementById('globalLoading');
       if (!el) return;
       el.innerHTML = '<div class="max-w-xl mx-auto bg-rose-50 border border-rose-200 border-l-4 border-l-rose-700 rounded-2xl p-6 text-left shadow-sm">' +
         '<p class="font-extrabold text-rose-900 text-sm">Gagal Memulai Aplikasi — Kode Tidak Termuat Utuh</p>' +
-        '<p class="text-xs text-rose-800 mt-2 leading-relaxed">File aplikasi yang dideploy kemungkinan besar terpotong atau rusak saat proses unggah/sinkronisasi, sehingga kode JavaScript utama tidak pernah tereksekusi. Halaman tidak akan pernah selesai dimuat.</p>' +
-        '<p class="text-xs text-rose-800 mt-2 leading-relaxed">Solusi: unggah ulang file <b>Index.html</b> yang utuh ke project Apps Script, lalu buat versi baru pada deployment (Deploy &rarr; Manage deployments &rarr; Edit &rarr; Version: New version). Jika masih gagal, hubungi admin sistem HES.</p>' +
+        '<p class="text-xs text-rose-800 mt-2 leading-relaxed">Build yang ter-deploy: <b>' + WD_BUILD + '</b>. Kode JavaScript utama tidak pernah tereksekusi — file kemungkinan terpotong saat penyalinan, atau deployment masih memakai versi lama.</p>' +
+        '<p class="text-xs text-rose-800 mt-2 leading-relaxed">Periksa 3 hal berurutan: (1) nama file di Apps Script harus tepat <b>Index.html</b> (huruf I besar — bukan index.html); (2) pastikan isi file utuh (baris fungsi buildWhatsAppUrl tidak terpotong); (3) <b>Deploy &rarr; Manage deployments &rarr; ikon pensil &rarr; Version: New version &rarr; Deploy</b>, lalu muat ulang dengan Ctrl+F5.</p>' +
         '</div>';
       var dot = document.getElementById('syncDot');
       if (dot) dot.className = 'w-2 h-2 rounded-full bg-rose-600';
