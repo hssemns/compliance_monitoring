@@ -2,7 +2,11 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <!-- v2: pinch-zoom diaktifkan kembali (hapus maximum-scale & user-scalable=no
+       yang melanggar WCAG 1.4.4 — petugas lapangan berhak memperbesar teks) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- v2: portal internal — jangan diindeks mesin pencari -->
+  <meta name="robots" content="noindex, nofollow" />
   <title>Portal Upload Eviden HSSE — SPHR00155A</title>
   <style>
     * { box-sizing: border-box; }
@@ -12,39 +16,135 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #1B365D;
+      /* v2: maroon-950, senada tema aplikasi v4 (v1 memakai navy #1B365D) */
+      background-color: #450a0a;
     }
+    /* v2: TRIK CROP MARGIN-NEGATIF DIHAPUS TOTAL.
+       Pada v1, iframe digeser -42px/-58px untuk "memotong" header aplikasi,
+       padahal tinggi header asli ±93-95px (desktop) dan ±146-148px (mobile).
+       Konsekuensinya, produksi lama menampilkan sisa header terpotong di
+       tengah elemen (sliver 53px di desktop). Mulai aplikasi v4.0, header
+       disembunyikan OLEH APLIKASI sendiri saat ?mode=upload — jadi iframe
+       cukup setinggi viewport, tanpa angka ajaib yang bisa salah ukur. */
     iframe {
       width: 100%;
-      height: calc(100vh + 42px);
-      margin-top: -42px;
+      height: 100%;
       border: none;
       display: block;
+      background: #ffffff;
     }
-    @media (max-width: 640px) {
-      iframe {
-        height: calc(100vh + 58px);
-        margin-top: -58px;
-      }
+    /* v2: layar sementara saat web app GAS masih dimuat (cold start bisa
+       3-10 detik; sebelumnya pengguna melihat halaman gelap tanpa info) */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      background: #450a0a;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 24px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      transition: opacity 0.35s ease;
+    }
+    #splash.selesai { opacity: 0; pointer-events: none; }
+    #splash .spinner {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #fbbf24;
+      animation: putar 1s linear infinite;
+    }
+    @keyframes putar { to { transform: rotate(360deg); } }
+    #splash .judul { font-weight: 700; letter-spacing: 0.02em; }
+    #splash .hint {
+      font-size: 0.85em;
+      opacity: 0.85;
+      max-width: 420px;
+      display: none;
+      line-height: 1.5;
     }
   </style>
+  <noscript>
+    <!-- Tanpa JavaScript: splash disembunyikan, iframe tetap memuat aplikasi
+         karena src (dengan ?mode=upload) sudah tertulis statis di bawah -->
+    <style> #splash { display: none; } </style>
+  </noscript>
 </head>
 <body>
-  <iframe id="appFrame" allow="clipboard-write"></iframe>
+  <!-- v2: src ditulis LANGSUNG di HTML (bukan lewat JavaScript) sehingga
+       portal tetap berfungsi walau JS dimatikan. GANTI URL DI BAWAH INI
+       DENGAN URL WEB APP (/exec) ANDA jika berubah. -->
+  <iframe
+    id="appFrame"
+    src="https://script.google.com/macros/s/AKfycbxDkcfjs54LBl8D5NB92QRJwchIc7jgYqHYdAwF4Uyq9ekOSUDVPlh021LRWgL29Nuf/exec?mode=upload"
+    allow="clipboard-write"
+    title="Formulir Upload Eviden HSSE"></iframe>
+
+  <div id="splash" role="status" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <div class="judul">Memuat Portal Upload Eviden HSSE&hellip;</div>
+    <div class="hint" id="splashHint">
+      Koneksi lambat terdeteksi. Jika formulir tidak kunjung muncul,
+      periksa koneksi internet Anda lalu muat ulang halaman.
+    </div>
+  </div>
+
   <script>
-    // GANTI URL DI BAWAH INI DENGAN URL WEB APP (/exec) ANDA
-    const WEB_APP_EXEC_URL = "https://script.google.com/macros/s/AKfycbxDkcfjs54LBl8D5NB92QRJwchIc7jgYqHYdAwF4Uyq9ekOSUDVPlh021LRWgL29Nuf/exec";
+    // ==========================================================================
+    // PORTAL UPLOAD PIC v2 — pembungkus GitHub Pages untuk web app Apps Script
+    //
+    // Perubahan vs v1 (hasil review audit, Des 2026):
+    //   1. Crop margin-negatif DIHAPUS (lihat komentar CSS). Butuh aplikasi
+    //      v4.0+ yang menyembunyikan header sendiri saat mode upload.
+    //      SAMPAI v4.0 DIDEPLOY: portal ini menampilkan header v3 UTUH
+    //      (bukan terpotong) — fungsi tetap normal, hanya tampilan lebih
+    //      tinggi. Deploy v4.0 lalu header hilang otomatis.
+    //   2. postMessage menyasar origin eksplisit (bukan "*").
+    //   3. Pinch-zoom diaktifkan kembali (a11y WCAG 1.4.4).
+    //   4. noindex, splash loading, title iframe, src statis (tanpa JS pun jalan).
+    //
+    // Mekanisme mode upload (berlapis, paling kuat duluan):
+    //   a. Parameter URL ?mode=upload — dibaca doGet() GAS dan DIBAKE ke HTML
+    //      oleh server (mekanisme utama; postMessage hanyalah cadangan).
+    //   b. Sinyal SET_HSSE_MODE via postMessage — untuk kasus langka parameter
+    //      ter-strip saat rantai redirect. Dikirim ulang beberapa kali karena
+    //      aplikasi di sandbox GAS mendaftarkan listener-nya setelah frame
+    //      luar selesai dimuat (idempoten — aman dikirim berulang).
+    // ==========================================================================
 
-    const sep = WEB_APP_EXEC_URL.includes("?") ? "&" : "?";
-    const frame = document.getElementById("appFrame");
-    frame.src = WEB_APP_EXEC_URL + sep + "mode=upload";
+    var frame = document.getElementById("appFrame");
+    var splash = document.getElementById("splash");
+    var splashHint = document.getElementById("splashHint");
 
-    // Kirim sinyal mode=upload langsung ke iframe setelah termuat (anti-strip parameter)
-    frame.addEventListener("load", function() {
+    // Origin tujuan postMessage — diambil dari src iframe (satu sumber kebenaran).
+    var GAS_ORIGIN = new URL(frame.src).origin;
+
+    function kirimSinyalMode() {
       try {
-        frame.contentWindow.postMessage({ type: "SET_HSSE_MODE", mode: "upload" }, "*");
-      } catch (e) {}
+        frame.contentWindow.postMessage({ type: "SET_HSSE_MODE", mode: "upload" }, GAS_ORIGIN);
+      } catch (e) { /* iframe belum siap — jadwal berikutnya akan mencoba lagi */ }
+    }
+
+    frame.addEventListener("load", function () {
+      // Beri jeda singkat: sandbox GAS masih menyiapkan dokumen aplikasi
+      // beberapa ratus milidetik setelah frame luar selesai dimuat.
+      setTimeout(function () { splash.classList.add("selesai"); }, 900);
+      kirimSinyalMode();
+      setTimeout(kirimSinyalMode, 700);
+      setTimeout(kirimSinyalMode, 2000);
     });
+
+    // Setelah 10 detik belum termuat -> tampilkan saran koneksi (sering
+    // terjadi di lokasi lapangan dengan sinyal lemah).
+    setTimeout(function () {
+      if (!splash.classList.contains("selesai")) splashHint.style.display = "block";
+    }, 10000);
   </script>
 </body>
 </html>
